@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fwdtt.Core/Fwdtt.Core.csproj" />
+    <PackageReference Include="SSH.NET" Version="2026.0.0" />
+  </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../../app/src/main/assets/deploy.sh" LogicalName="Fwdtt.Deploy.sh" /></ItemGroup>
+</Project>

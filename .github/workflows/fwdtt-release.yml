@@ -1,0 +1,68 @@
+name: Publish FWDTT Windows release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: windows/global.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Build Windows payload
+        shell: pwsh
+        run: ./windows/scripts/build.ps1 -IncludeApp -ReleaseMode unsigned-stable
+
+      - name: Build MSI
+        shell: pwsh
+        run: |
+          dotnet tool install wix --version 5.0.2 --tool-path windows/artifacts/wix
+          ./windows/installer/build.ps1 -PayloadDirectory windows/artifacts/x64 -OutputDirectory windows/artifacts/msi -Wix windows/artifacts/wix/wix.exe
+
+      - name: Build Setup.exe
+        shell: pwsh
+        working-directory: windows
+        run: |
+          [xml]$props = Get-Content "Directory.Build.props" -Raw
+          $version = $props.Project.PropertyGroup.Version
+          $msi = Get-ChildItem "artifacts/msi" -Filter "FWDTT-$version-x64.msi" | Select-Object -First 1
+          dotnet restore src/Fwdtt.Setup/Fwdtt.Setup.csproj --locked-mode
+          ./installer/build-setup.ps1 -Package $msi.FullName -Icon ./artifacts/x64/app/Fwdtt.ico -OutputDirectory ./artifacts/setup
+
+      - name: Create update archive and manifest
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [xml]$props = Get-Content "windows/Directory.Build.props" -Raw
+          $version = $props.Project.PropertyGroup.Version
+          $setup = Get-Item "windows/artifacts/setup/FWDTT-$version-x64-setup.exe"
+          $zip = "windows/artifacts/FWDTT-$version-x64-update.zip"
+          Compress-Archive -Path "windows/artifacts/x64/*" -DestinationPath $zip -Force
+          $setupHash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest = @{
+            version = $version
+            minimum_version = "22.0.0"
+            release_date = (Get-Date -Format "yyyy-MM-dd")
+            download_url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$version/$($setup.Name)"
+            sha256 = $setupHash
+            changelog = @("Новая версия FWDTT")
+          } | ConvertTo-Json -Depth 4
+          [IO.File]::WriteAllText("windows/artifacts/fwdtt-update.json", $manifest, [Text.UTF8Encoding]::new($false))
+          if ($env:GITHUB_EVENT_NAME -eq "release") {
+            gh release upload $env:GITHUB_REF_NAME $setup.FullName $zip "windows/artifacts/fwdtt-update.json" --clobber
+          }
