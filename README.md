@@ -1,6 +1,8 @@
 # FWDTT
 
-FWDTT — самостоятельный Windows-клиент для WireGuard поверх VK TURN/DTLS с Linux-сервером, SOCKS5/HTTP-прокси, управлением VPS и резервным копированием.
+FWDTT — Windows-клиент для WireGuard поверх VK TURN/DTLS с Linux-сервером, SOCKS5/HTTP-прокси, управлением VPS, профилями подключений и резервным копированием.
+
+Репозиторий проекта: https://github.com/nikitazsaw/fWDTT
 
 Проект основан на GPLv3 исходниках [WDTT Plus](https://github.com/Ivan4537/WDTT-Plus) и [qWDTT](https://github.com/SpaceNeuroX/proxy-turn-vk-android). Сетевой транспорт, сервер и установщик сохранены как рабочая база; интерфейс и сборка переименованы для форка FWDTT.
 
