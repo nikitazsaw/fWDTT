@@ -4,8 +4,6 @@ FWDTT — Windows-клиент для WireGuard поверх VK TURN/DTLS с Lin
 
 Репозиторий проекта: https://github.com/nikitazsaw/fWDTT
 
-Проект основан на GPLv3 исходниках [WDTT Plus](https://github.com/Ivan4537/WDTT-Plus) и [qWDTT](https://github.com/SpaceNeuroX/proxy-turn-vk-android). Сетевой транспорт, сервер и установщик сохранены как рабочая база; интерфейс и сборка переименованы для форка FWDTT.
-
 ## Сборка Windows
 
 Требуется Windows 10/11 x64 и .NET SDK 10.0.405.
