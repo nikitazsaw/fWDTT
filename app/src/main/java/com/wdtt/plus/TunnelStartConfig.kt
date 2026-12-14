@@ -231,6 +231,8 @@ internal fun buildTunnelParams(saved: TunnelProfileSnapshot): TunnelParams? {
             sni = saved.sni,
             connectionPassword = linkParts.password,
             protocol = saved.protocol,
+            linkProtocol = saved.linkProtocol,
+            sourceLink = saved.sourceLink,
             vkCallsPreflight = saved.vkCallsPreflight,
             transportExperiment = effectiveTransportExperiment(saved.transportExperiment, normalizeTunnelMode(saved.proxyMode)),
             rtNetwork = saved.rtNetwork,
@@ -276,6 +278,8 @@ internal fun buildTunnelParams(saved: TunnelProfileSnapshot): TunnelParams? {
             sni = saved.sni,
             connectionPassword = password,
             protocol = saved.protocol,
+            linkProtocol = saved.linkProtocol,
+            sourceLink = saved.sourceLink,
             vkCallsPreflight = saved.vkCallsPreflight,
             transportExperiment = effectiveTransportExperiment(saved.transportExperiment, normalizeTunnelMode(saved.proxyMode)),
             rtNetwork = saved.rtNetwork,
@@ -320,6 +324,8 @@ suspend fun buildTunnelStartIntentFromSettings(
         putExtra("sni", params.sni)
         putExtra("connection_password", params.connectionPassword)
         putExtra("protocol", params.protocol)
+        putExtra("link_protocol", params.linkProtocol)
+        putExtra("source_link", params.sourceLink)
         putExtra("vkcalls_preflight", params.vkCallsPreflight)
         putExtra("transport_experiment", params.transportExperiment)
         putExtra("rt_network", params.rtNetwork)

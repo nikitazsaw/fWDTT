@@ -10,7 +10,7 @@ public sealed class JournalHistory
     {
         foreach (var item in source.TakeLast(100))
         {
-            if (item.Slot is < 0 or > 2 || item.Sequence < 0 || item.Timestamp is < 0 or > 253402300799999) continue;
+            if (item.Slot < 0 || item.Sequence < 0 || item.Timestamp is < 0 or > 253402300799999) continue;
             var key = (instance, item.Sequence);
             if (entries.TryGetValue(key, out var before) && (item.Timestamp < before.Timestamp || item.Repeats < before.Repeats)) continue;
             entries[key] = item with { Message = new Redactor([]).Clean(item.Message), Code = FailureDiagnostics.KnownCode(item.Code) ? item.Code : "" };
@@ -19,7 +19,7 @@ public sealed class JournalHistory
     }
     public void AddAction(int? slot, string level, string message, string code = "")
     {
-        if (slot is < 0 or > 2) throw new ArgumentOutOfRangeException(nameof(slot));
+        if (slot < 0) throw new ArgumentOutOfRangeException(nameof(slot));
         long sequence = ++actionSequence;
         entries[(Guid.Empty, -sequence)] = new(sequence, level, new Redactor([]).Clean(message), 1, slot, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
             { Code = FailureDiagnostics.KnownCode(code) ? code : "" };
@@ -29,7 +29,7 @@ public sealed class JournalHistory
     public LogEntry[] ForSlot(int? slot) => All().Where(x => x.Slot == slot).ToArray();
     public LogEntry[] ForConnection(int slot)
     {
-        if (slot is < 0 or > 2) throw new ArgumentOutOfRangeException(nameof(slot));
+        if (slot < 0) throw new ArgumentOutOfRangeException(nameof(slot));
         return All().Where(x => x.Slot == null || x.Slot == slot).ToArray();
     }
     public bool HasSlot(int slot) => entries.Values.Any(x => x.Slot == slot);

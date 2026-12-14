@@ -20,7 +20,7 @@ internal sealed partial class MainWindow
                 : "Проверьте правила VPN: используйте точные IPv4, CIDR, диапазоны или домены.",
                 error.ParamName == "dns" ? "profile_dns" : "profile_rules");
         }
-        var choices = Enumerable.Range(0, 3).Where(slot => slot != source).ToArray();
+        var choices = Enumerable.Range(0, before.Profiles.Count).Where(slot => slot != source).ToArray();
         var destination = new ComboBox { Header = "Скопировать в профиль", HorizontalAlignment = HorizontalAlignment.Stretch };
         foreach (int slot in choices) destination.Items.Add(before.Profiles[slot].DisplayName);
         destination.SelectedIndex = 0;

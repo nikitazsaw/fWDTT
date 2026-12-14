@@ -26,8 +26,8 @@ public sealed class ManagedCommands(IProfileVault vault, ManagedProfiles managed
         try
         {
             if (args is ["managed", "--help"]) { await output.WriteLineAsync(Help); return 0; }
-            if (args.Length < 3 || args[0] != "managed" || args[2] is not ("1" or "2" or "3")) throw new ArgumentException();
-            int slot = args[2][0] - '1';
+            if (args.Length < 3 || args[0] != "managed" || !int.TryParse(args[2], out var number) || number < 1) throw new ArgumentException();
+            int slot = number - 1;
             switch (args[1])
             {
                 case "receive":

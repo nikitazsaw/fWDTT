@@ -4,6 +4,8 @@ using Microsoft.UI.Xaml.Media;
 
 namespace Fwdtt.App;
 
+// FWDTT Plus 3.0 — Deep Premium + Windows Fluent + Rich Glassmorphism
+// Unified design tokens for the entire application.
 internal static class QwdttTheme
 {
     internal const string Indigo = "indigo";
@@ -12,42 +14,115 @@ internal static class QwdttTheme
 
     internal static void Apply(ElementTheme theme, string palette)
     {
-        var scheme = palette switch
-        {
-            Espresso => theme == ElementTheme.Light
-                ? new Scheme("#F2F0EC", "#FAF8F4", "#EFEBE9", "#6D4C41", "#FFFFFF", "#D7CCC8", "#3E2723", "#8D6E63", "#EFEBE9", "#4E342E", "#BCAAA4", "#D7CCC8")
-                : new Scheme("#1A1614", "#211D1B", "#2C2624", "#D7CCC8", "#3E2723", "#5D4037", "#EFEBE9", "#BCAAA4", "#4E342E", "#EFEBE9", "#8D6E63", "#4E342E"),
-            Forest => theme == ElementTheme.Light
-                ? new Scheme("#FCF8FF", "#F7F2FA", "#E6E0E9", "#5F5D68", "#FFFFFF", "#E5E0F0", "#1C1A23", "#5F5D68", "#E5E0F0", "#1C1A23", "#79747E", "#CAC4D0")
-                : new Scheme("#141318", "#1D1B20", "#48454E", "#C8C4D3", "#312F38", "#474550", "#E5E0F0", "#C8C4D3", "#474550", "#E5E0F0", "#938F99", "#48454E"),
-            _ => theme == ElementTheme.Light
-                ? new Scheme("#FBF8FF", "#F6F3FA", "#E4E1EC", "#5B588D", "#FFFFFF", "#E2DFFF", "#1A1744", "#5B588D", "#E2DFFF", "#1A1744", "#787680", "#C8C5D0")
-                : new Scheme("#131316", "#1B1B1F", "#47464F", "#C4C0FF", "#2D2A5B", "#434073", "#E2DFFF", "#C4C0FF", "#434073", "#E2DFFF", "#918F9A", "#47464F")
-        };
+        bool light = theme == ElementTheme.Light;
+        var accent = Accent(palette, light);
+        var scheme = light
+            ? new Scheme(
+                Background: "#F5F3FA",
+                Sidebar: "#FFFFFF",
+                PrimarySurface: "#FFFFFF",
+                SecondarySurface: "#EDEBF3",
+                ElevatedSurface: "#E5E2ED",
+                PrimaryAccent: accent.Primary,
+                SecondaryAccent: accent.Secondary,
+                DownloadAccent: "#3AB888",
+                UploadAccent: "#9B6AE8",
+                Success: "#3AB888",
+                Warning: "#E8A838",
+                Error: "#E05555",
+                PrimaryText: "#1A181F",
+                SecondaryText: "#75707D",
+                Outline: "#C8C3D4",
+                OutlineVariant: "#E0DBE8",
+                GlassBackground: "#FFFFFFFF",
+                GlassStroke: "#0000001A",
+                GlassHighlight: "#FFFFFF80")
+            : new Scheme(
+                Background: "#101015",
+                Sidebar: "#17171F",
+                PrimarySurface: "#20202A",
+                SecondarySurface: "#292935",
+                ElevatedSurface: "#302F3C",
+                PrimaryAccent: accent.Primary,
+                SecondaryAccent: accent.Secondary,
+                DownloadAccent: "#42D6A0",
+                UploadAccent: "#A77AF5",
+                Success: "#42D69B",
+                Warning: "#F2B84B",
+                Error: "#EF6262",
+                PrimaryText: "#F4F2F8",
+                SecondaryText: "#A7A2B0",
+                Outline: "#3D3C48",
+                OutlineVariant: "#2E2D38",
+                GlassBackground: "#1A1A24CC",
+                GlassStroke: "#FFFFFF1A",
+                GlassHighlight: "#FFFFFF14");
+
         SetBrush("QwdttAppBackgroundBrush", scheme.Background);
-        SetBrush("QwdttAppSurfaceBrush", scheme.Surface);
-        SetBrush("QwdttAppSurfaceVariantBrush", scheme.SurfaceVariant);
-        SetBrush("QwdttPrimaryBrush", scheme.Primary);
-        SetBrush("QwdttOnPrimaryBrush", scheme.OnPrimary);
-        SetBrush("QwdttPrimaryContainerBrush", scheme.PrimaryContainer);
-        SetBrush("QwdttOnPrimaryContainerBrush", scheme.OnPrimaryContainer);
-        SetBrush("QwdttSecondaryContainerBrush", scheme.SecondaryContainer);
-        SetBrush("QwdttOnSecondaryContainerBrush", scheme.OnSecondaryContainer);
+        SetBrush("QwdttAppSurfaceBrush", scheme.Sidebar);
+        SetBrush("QwdttPrimarySurfaceBrush", scheme.PrimarySurface);
+        SetBrush("QwdttSecondarySurfaceBrush", scheme.SecondarySurface);
+        SetBrush("QwdttElevatedSurfaceBrush", scheme.ElevatedSurface);
+        SetBrush("QwdttPrimaryAccentBrush", scheme.PrimaryAccent);
+        SetBrush("QwdttSecondaryAccentBrush", scheme.SecondaryAccent);
+        SetBrush("QwdttDownloadAccentBrush", scheme.DownloadAccent);
+        SetBrush("QwdttUploadAccentBrush", scheme.UploadAccent);
+        SetBrush("QwdttSuccessBrush", scheme.Success);
+        SetBrush("QwdttWarningBrush", scheme.Warning);
+        SetBrush("QwdttErrorBrush", scheme.Error);
+        SetBrush("QwdttTextPrimaryBrush", scheme.PrimaryText);
+        SetBrush("QwdttTextSecondaryBrush", scheme.SecondaryText);
         SetBrush("QwdttOutlineBrush", scheme.Outline);
         SetBrush("QwdttOutlineVariantBrush", scheme.OutlineVariant);
-        SetBrush("QwdttCardBrush", scheme.Surface);
+        SetBrush("QwdttGlassBackgroundBrush", scheme.GlassBackground);
+        SetBrush("QwdttGlassStrokeBrush", scheme.GlassStroke);
+        SetBrush("QwdttGlassHighlightBrush", scheme.GlassHighlight);
+
+        SetBrush("QwdttCardBrush", scheme.PrimarySurface);
         SetBrush("QwdttCardStrokeBrush", scheme.OutlineVariant);
+        SetBrush("QwdttAppSurfaceVariantBrush", light ? "#E9E6F0" : "#24242E");
+        SetBrush("QwdttPrimaryBrush", scheme.PrimaryAccent);
+        SetBrush("QwdttOnPrimaryBrush", light ? "#FFFFFF" : "#F4F2F8");
+        SetBrush("QwdttPrimaryContainerBrush", light ? accent.Soft : $"#3A2340");
+        SetBrush("QwdttOnPrimaryContainerBrush", light ? "#24134A" : "#F4F2F8");
+        SetBrush("QwdttSecondaryContainerBrush", light ? accent.Soft : $"#3A2340");
+        SetBrush("QwdttOnSecondaryContainerBrush", light ? "#24134A" : "#F4F2F8");
+        SetBrush("QwdttSecondaryBrush", scheme.SecondaryAccent);
+        SetBrush("QwdttSuccessSoftBrush", light ? "#E0F7EC" : "#173B30");
+        SetBrush("QwdttWarningSoftBrush", light ? "#FDF2DA" : "#3B2F17");
+        SetBrush("QwdttErrorSoftBrush", light ? "#FBE3E5" : "#3D2024");
+        SetBrush("QwdttAccentSoftBrush", light ? accent.Soft : "#2A2340");
+
         SetBrush("ApplicationPageBackgroundThemeBrush", scheme.Background);
-        SetBrush("NavigationViewDefaultPaneBackground", scheme.Surface);
-        SetBrush("NavigationViewExpandedPaneBackground", scheme.Surface);
-        SetBrush("CardBackgroundFillColorDefaultBrush", scheme.SurfaceVariant);
+        SetBrush("NavigationViewDefaultPaneBackground", scheme.Sidebar);
+        SetBrush("NavigationViewExpandedPaneBackground", scheme.Sidebar);
+        SetBrush("NavigationViewContentBackground", scheme.Background);
+        SetBrush("CardBackgroundFillColorDefaultBrush", scheme.PrimarySurface);
         SetBrush("CardStrokeColorDefaultBrush", scheme.OutlineVariant);
-        SetBrush("OptionalActionCardBackgroundBrush", scheme.PrimaryContainer);
+        SetBrush("LayerFillColorDefaultBrush", scheme.PrimarySurface);
+        SetBrush("LayerFillColorAltBrush", scheme.SecondarySurface);
+        SetBrush("SolidBackgroundFillColorBaseBrush", scheme.Background);
+        SetBrush("SolidBackgroundFillColorSecondaryBrush", scheme.PrimarySurface);
+        SetBrush("SolidBackgroundFillColorTertiaryBrush", scheme.SecondarySurface);
+        SetBrush("OptionalActionCardBackgroundBrush", light ? accent.Soft : "#2A2340");
         SetBrush("OptionalActionCardBorderBrush", scheme.OutlineVariant);
-        SetBrush("QwdttSuccessBrush", "#4CAF50");
-        SetBrush("QwdttWarningBrush", "#FFA726");
-        SetBrush("QwdttErrorBrush", theme == ElementTheme.Light ? "#BA1A1A" : "#FFB4AB");
+
+        SetBrush("AccentFillColorDefaultBrush", scheme.PrimaryAccent);
+        SetBrush("AccentFillColorSecondaryBrush", scheme.PrimaryAccent);
+        SetBrush("AccentFillColorTertiaryBrush", scheme.PrimaryAccent);
+        SetBrush("AccentFillColorDisabledBrush", scheme.SecondarySurface);
+        SetBrush("AccentTextFillColorPrimaryBrush", light ? "#FFFFFF" : "#F4F2F8");
+        SetBrush("AccentTextFillColorSecondaryBrush", light ? "#FFFFFF" : "#F4F2F8");
+        SetBrush("AccentTextFillColorDisabledBrush", scheme.SecondaryText);
+        SetBrush("NavigationViewSelectionIndicatorForeground", scheme.PrimaryAccent);
     }
+
+    private static (string Primary, string Secondary, string Soft) Accent(string palette, bool light) => palette switch
+    {
+        Espresso => light ? ("#B026C4", "#7C3AED", "#FBE7FE") : ("#E85BEF", "#9565F5", "#3A2340"),
+        Forest => light ? ("#0F9D6E", "#0284C7", "#DDF7EC") : ("#42D69B", "#38BDF8", "#173B33"),
+        _ => light ? ("#7C3AED", "#C026D3", "#EDE5FF") : ("#9565F5", "#E85BEF", "#2A2340")
+    };
 
     private static void SetBrush(string key, string hex)
     {
@@ -58,7 +133,7 @@ internal static class QwdttTheme
             Application.Current.Resources[key] = new SolidColorBrush(color);
     }
 
-    private static Windows.UI.Color Parse(string hex)
+    internal static Windows.UI.Color Parse(string hex)
     {
         hex = hex.TrimStart('#');
         return Windows.UI.Color.FromArgb(255,
@@ -69,15 +144,22 @@ internal static class QwdttTheme
 
     private sealed record Scheme(
         string Background,
-        string Surface,
-        string SurfaceVariant,
-        string Primary,
-        string OnPrimary,
-        string PrimaryContainer,
-        string OnPrimaryContainer,
-        string Secondary,
-        string SecondaryContainer,
-        string OnSecondaryContainer,
+        string Sidebar,
+        string PrimarySurface,
+        string SecondarySurface,
+        string ElevatedSurface,
+        string PrimaryAccent,
+        string SecondaryAccent,
+        string DownloadAccent,
+        string UploadAccent,
+        string Success,
+        string Warning,
+        string Error,
+        string PrimaryText,
+        string SecondaryText,
         string Outline,
-        string OutlineVariant);
+        string OutlineVariant,
+        string GlassBackground,
+        string GlassStroke,
+        string GlassHighlight);
 }

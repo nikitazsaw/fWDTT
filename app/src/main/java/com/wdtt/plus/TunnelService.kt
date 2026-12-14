@@ -833,6 +833,8 @@ class TunnelService : Service() {
                     sni = intent.getStringExtra("sni") ?: "",
                     connectionPassword = intent.getStringExtra("connection_password") ?: "",
                     protocol = intent.getStringExtra("protocol") ?: "udp",
+                    linkProtocol = ProtocolLinks.normalizeProtocolId(intent.getStringExtra("link_protocol") ?: ""),
+                    sourceLink = intent.getStringExtra("source_link") ?: "",
                     vkCallsPreflight = intent.getBooleanExtra("vkcalls_preflight", true),
                     transportExperiment = effectiveTransportExperiment(intent.getStringExtra("transport_experiment"), requestedMode),
                     rtNetwork = intent.getBooleanExtra("rt_network", false),

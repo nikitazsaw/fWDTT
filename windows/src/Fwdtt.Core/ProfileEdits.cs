@@ -55,17 +55,18 @@ public static class ProfileEdits
     public static ProfileStore Copy(ProfileStore store, int source, int destination)
     {
         store.Validate();
-        if (source is < 0 or > 2 || destination is < 0 or > 2 || source == destination) throw new ProfileEditException("Выберите разные профили.");
+        if (source < 0 || source >= store.Profiles.Count || destination < 0 || destination >= store.Profiles.Count || source == destination) throw new ProfileEditException("Выберите разные профили.");
         var profile = Clone(store).Profiles[source];
         if (profile.Managed) throw new ProfileEditException("Управляемый профиль нельзя копировать обычным способом.");
         return Replace(store, new Profile { Slot = destination, Name = profile.Name, Connection = profile.Connection,
             Workers = profile.Workers, ProxyPort = profile.ProxyPort, Mode = profile.Mode, StreamOnly = profile.StreamOnly,
+            Protocol = profile.Protocol, SourceLink = profile.SourceLink,
             Sni = profile.Sni, VkTeams = profile.VkTeams, TeamsProfileId = Guid.NewGuid().ToString("D"), Options = profile.Options, Routing = profile.Routing, TrustedNetworks = profile.TrustedNetworks }, requireConnection: false);
     }
     public static ProfileStore Clear(ProfileStore store, int slot)
     {
         store.Validate();
-        if (slot is < 0 or > 2) throw new ProfileEditException("Выберите профиль.");
+        if (slot < 0 || slot >= store.Profiles.Count) throw new ProfileEditException("Выберите профиль.");
         if (store.Profiles[slot].Managed) throw new ProfileEditException("Управляемый профиль очищается через его сервис.");
         var candidate = Clone(store);
         candidate.Profiles[slot] = Profile.Empty(slot);
@@ -74,7 +75,7 @@ public static class ProfileEdits
     public static ProfileStore ReplaceManagedLocal(ProfileStore store, Profile draft)
     {
         store.Validate();
-        if (draft.Slot is < 0 or > 2 || !store.Profiles[draft.Slot].Managed) throw new ProfileEditException("Выберите управляемый профиль.");
+        if (draft.Slot < 0 || draft.Slot >= store.Profiles.Count || !store.Profiles[draft.Slot].Managed) throw new ProfileEditException("Выберите управляемый профиль.");
         var candidate = Clone(store); var p = candidate.Profiles[draft.Slot];
         p.Workers = draft.Workers; p.ProxyPort = draft.ProxyPort; p.Mode = draft.Mode;
         p.StreamOnly = draft.StreamOnly; p.Sni = draft.Sni; p.Options = JsonSerializer.Deserialize<RuntimeOptions>(JsonSerializer.Serialize(draft.Options))!;
@@ -110,7 +111,7 @@ public static class ProfileEdits
     public static ProfileStore Replace(ProfileStore current, Profile replacement, bool requireConnection = true)
     {
         current.Validate();
-        if (replacement.Slot is < 0 or > 2) throw new ProfileEditException("Выберите профиль.");
+        if (replacement.Slot < 0 || replacement.Slot >= current.Profiles.Count) throw new ProfileEditException("Выберите профиль.");
         if (current.Profiles[replacement.Slot].Managed || replacement.Managed)
             throw new ProfileEditException("Этот профиль обновляется через свой сервис. Обычный импорт и редактирование недоступны.");
         ValidateDraft(replacement, requireConnection);
@@ -143,6 +144,13 @@ public static class ProfileEdits
         var profile = current.Profiles[slot];
         if (profile.Managed) throw new ProfileEditException("Этот профиль нельзя передать обычной ссылкой.");
         ValidateDraft(profile);
+        var protocol = ProtocolLinks.NormalizeProtocolId(profile.Protocol);
+        if (protocol != ProtocolLinks.Wdtt)
+        {
+            if (!ProtocolLinks.TryParse(profile.SourceLink, out var parsedLink, out _) || parsedLink == null || parsedLink.Protocol != protocol)
+                throw new ProfileEditException("Некорректная ссылка протокола в профиле.", "import_link");
+            return profile.SourceLink.Trim();
+        }
         var connection = Clone(current).Profiles[slot].Connection;
         connection.Name = profile.Name == $"VPN {slot + 1}" ? "" : profile.Name;
         if (!ConnectionLink.ValidHost(connection.Host) || string.IsNullOrWhiteSpace(connection.Password))
@@ -155,13 +163,22 @@ public static class ProfileEdits
     public static void ValidateDraft(Profile value, bool requireConnection = true)
     {
         var c = value.Connection;
+        var protocol = ProtocolLinks.NormalizeProtocolId(value.Protocol);
+        if (protocol.Length == 0) throw new ProfileEditException("Выберите тип протокола профиля.", "profile_protocol");
+        bool nonWdtt = protocol != ProtocolLinks.Wdtt;
+        if (nonWdtt && (!ProtocolLinks.TryParse(value.SourceLink, out var parsedLink, out var linkError) || parsedLink == null || parsedLink.Protocol != protocol))
+            throw new ProfileEditException(string.IsNullOrWhiteSpace(linkError) ? "Некорректная ссылка протокола." : linkError, "import_link");
         if (c.Host.Length > 0 && !ConnectionLink.ValidHost(c.Host)) throw new ProfileEditException("Укажите IPv4-адрес или доменное имя сервера без URL и порта.", "profile_host");
-        if (c.Password.Length > 1024 || c.Password.Any(char.IsControl) || c.Password.Contains('|')) throw new ProfileEditException("Пароль подключения содержит недопустимые символы или слишком длинный.", "profile_password");
+        if (c.Password.Length > 1024 || c.Password.Any(char.IsControl) || !nonWdtt && c.Password.Contains('|')) throw new ProfileEditException("Пароль подключения содержит недопустимые символы или слишком длинный.", "profile_password");
         string? hashes = VkHashes.Normalize(c.Hashes);
-        if (hashes == null || hashes.Split(',', StringSplitOptions.RemoveEmptyEntries).Length > 4) throw new ProfileEditException("Укажите до четырёх корректных VK-хешей или ссылок звонков.", "profile_hashes");
+        if (!nonWdtt && (hashes == null || hashes.Split(',', StringSplitOptions.RemoveEmptyEntries).Length > 4)) throw new ProfileEditException("Укажите до четырёх корректных VK-хешей или ссылок звонков.", "profile_hashes");
         if (c.DtlsPort is < 1 or > 65535 || c.WgPort is < 1 or > 65535 || c.LocalPort is < 1 or > 65535 || value.ProxyPort is < 1024 or > 65535)
             throw new ProfileEditException("Порты должны быть от 1 до 65535; порт прокси — от 1024.", "profile_ports");
-        if (value.Workers is < 9 or > 108 || value.Workers % 9 != 0 || c.MaxWorkers != 0 &&
+        if (nonWdtt)
+        {
+            if (value.Workers is < 1 or > 162) throw new ProfileEditException("Количество потоков для этого протокола: от 1 до 162.", "profile_workers");
+        }
+        else if (value.Workers is < 9 or > 108 || value.Workers % 9 != 0 || c.MaxWorkers != 0 &&
             (c.MaxWorkers is < 9 or > 108 || c.MaxWorkers % 9 != 0 || value.Workers > c.MaxWorkers))
             throw new ProfileEditException("Количество потоков должно быть кратно 9 и не превышать лимит профиля.", "profile_workers");
         if (value.Mode is not ("vpn" or "auto" or "socks5" or "http")) throw new ProfileEditException("Выберите режим VPN или прокси.", "profile_mode");

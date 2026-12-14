@@ -1,4 +1,4 @@
-using Fwdtt.Core;
+﻿using Fwdtt.Core;
 
 namespace Fwdtt.Core.Tests;
 public sealed class BrowserInteractionTests
@@ -27,7 +27,7 @@ public sealed class BrowserInteractionTests
         Assert.NotEqual(scope, BrowserInteraction.SessionScope(device, 0, new string('c', 32)));
         Assert.NotEqual(scope, BrowserInteraction.SessionScope(Guid.NewGuid(), 0, binding));
         Assert.Matches("^[a-f0-9]{64}$", scope); Assert.DoesNotContain(binding, scope);
-        Assert.Throws<ArgumentException>(() => BrowserInteraction.SessionScope(device, 3, binding));
+        Assert.Throws<ArgumentException>(() => BrowserInteraction.SessionScope(device, -1, binding));
     }
     [Theory] [InlineData("error:auto_no_result", true)] [InlineData("error:auto_check_not_sent", true)]
     [InlineData("error:cancelled", false)] [InlineData("error:timeout", false)] [InlineData("error:unknown", false)]

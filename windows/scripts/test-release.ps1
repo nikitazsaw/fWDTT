@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+﻿#Requires -Version 7.2
 param([string]$MetadataFixtureDirectory)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'artifact-output.ps1')

@@ -118,6 +118,12 @@ internal sealed partial class MainWindow
             catch (FormatException) { throw new ProfileEditException("Ссылка не распознана как подключение FWDTT. Вставьте полную ссылку подключения, полученную от владельца сервера или вашего сервиса.", "import_link"); }
             await ReceiveManagedAsync(document.AbsoluteUri); return;
         }
+        var detectedProtocol = ProtocolLinks.Detect(value);
+        if (detectedProtocol != null && detectedProtocol != ProtocolLinks.Wdtt)
+        {
+            await ImportProtocolLinkAsync(value.Trim());
+            return;
+        }
         var kind = TransferDocuments.Identify(value);
         ConnectionSettings connection;
         switch (kind)
@@ -165,6 +171,57 @@ internal sealed partial class MainWindow
         int count = candidate.Profiles[slot].Connection.Hashes.Split(',', StringSplitOptions.RemoveEmptyEntries).Length;
         string preview = $"Будет заменён профиль «{profiles.Profiles[slot].DisplayName}».\n\nНазвание: {candidate.Profiles[slot].DisplayName}\nСервер: {connection.Host}\nDTLS: {connection.DtlsPort} · WG: {connection.WgPort}\nVK-хешей: {count}\nЛимит потоков: {(connection.MaxWorkers == 0 ? "не задан" : connection.MaxWorkers.ToString())}\n\nПароль и хеши скрыты. Настройки прокси и транспорта будут сброшены к начальным.";
         if (count == 0) preview += "\nПеред подключением добавьте VK-хеши.";
+        if (dirty) preview += "\nНесохранённые изменения будут потеряны.";
+        if (profiles.Profiles[slot].Server != null) preview += "\nСохранённый локальный SSH-доступ этого профиля будет удалён.";
+        if (!await ConfirmAsync("Импорт подключения", preview, "Заменить профиль")) return;
+        await RemoveVkProfileAsync(slot);
+        Commit(candidate);
+        ClearPendingDocument(); notice.Text = "Подключение добавлено. Нажмите «Подключить», чтобы включить VPN."; NavigateTo("Подключение");
+    }
+
+    private async Task ImportProtocolLinkAsync(string value)
+    {
+        ParsedProtocolLink? parsed;
+        if (value.StartsWith("mrttsub://", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!ProtocolLinks.TryParseMrttSubscription(value, out var items, out _, out var subError) || items.Count == 0)
+                throw new ProfileEditException(subError, "import_link");
+            parsed = items[0];
+            if (items.Count > 1)
+            {
+                var selection = new ComboBox { Header = "Подключение из подписки", ItemsSource = items.Select(i => i.Name).ToArray(), SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+                var panel = new StackPanel { Spacing = 12 };
+                panel.Children.Add(Paragraph("Подписка MRTT содержит несколько подключений. Будет импортировано выбранное; остальные можно добавить повторным импортом после выбора другого профиля."));
+                panel.Children.Add(selection);
+                if (await Dialog("Выберите подключение", panel, "Продолжить").ShowAsync() != ContentDialogResult.Primary) return;
+                parsed = items[selection.SelectedIndex];
+            }
+        }
+        else if (!ProtocolLinks.TryParse(value, out parsed, out var error) || parsed == null)
+            throw new ProfileEditException(error, "import_link");
+        int slot = profiles.SelectedSlot;
+        bool hasServerParts = parsed.Protocol is ProtocolLinks.Csqtt or ProtocolLinks.RovS or ProtocolLinks.Mrtt;
+        var connection = new ConnectionSettings
+        {
+            Host = hasServerParts ? parsed.Host.Trim('[', ']') : "",
+            DtlsPort = parsed.Port >= 1 ? parsed.Port : 56000,
+            WgPort = parsed.Port >= 1 ? parsed.Port : 56001,
+            LocalPort = parsed.ClientPort,
+            Password = parsed.Password,
+            Hashes = string.Join(',', parsed.Hashes),
+            Name = parsed.Name,
+            MaxWorkers = parsed.Workers
+        };
+        var profile = new Profile
+        {
+            Slot = slot, Name = parsed.Name, Connection = connection,
+            Protocol = parsed.Protocol, SourceLink = parsed.RawLink,
+            VkTeams = false, TeamsProfileId = Guid.NewGuid().ToString("D"),
+            Workers = Math.Clamp(parsed.Workers, 1, 162)
+        };
+        var candidate = ProfileEdits.Replace(profiles, profile, requireConnection: false);
+        candidate.Profiles[slot].Mode = "vpn";
+        string preview = $"Будет заменён профиль «{profiles.Profiles[slot].DisplayName}».\n\nПротокол: {parsed.Protocol.ToUpperInvariant()}\nНазвание: {candidate.Profiles[slot].DisplayName}\nСервер: {parsed.Host}{(parsed.Port > 0 ? ":" + parsed.Port : "")}\nVK-хешей: {parsed.Hashes.Count}\nПотоков: {profile.Workers}\n\nПароль скрыт. Исходная ссылка будет сохранена в профиле целиком. Настройки прокси и транспорта будут сброшены к начальным.";
         if (dirty) preview += "\nНесохранённые изменения будут потеряны.";
         if (profiles.Profiles[slot].Server != null) preview += "\nСохранённый локальный SSH-доступ этого профиля будет удалён.";
         if (!await ConfirmAsync("Импорт подключения", preview, "Заменить профиль")) return;

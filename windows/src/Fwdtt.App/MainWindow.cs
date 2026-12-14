@@ -42,6 +42,13 @@ internal sealed partial class MainWindow : Window
     private ProxyCheck? proxyCheck;
     private int profileSelectionRequest;
 
+    // FWDTT Plus 3.0 monitoring services
+    private readonly NetworkStatisticsService networkStats = new();
+    private readonly PingMonitoringService pingMonitor = new();
+    private readonly TrafficStatisticsService trafficStats = new();
+    private readonly ConnectionHistoryService connectionHistory = new();
+    private string? activeConnectionSessionId;
+
     private StartupWindowVisibility? startupVisibility;
     public MainWindow(bool backgroundStartup = false)
     {
@@ -59,6 +66,11 @@ internal sealed partial class MainWindow : Window
         catch { profiles = new(); notice.Text = "Хранилище профилей недоступно. Сохранение отключено до восстановления."; vaultAvailable = false; }
         InitializeStartupPreferences(backgroundStartup);
         BuildShell();
+        InitializePing();
+        InitializeDashboardClock();
+        AppLogStore.Instance.SetRetention(appearance.LogRetentionDays);
+        AppLogStore.Instance.Append(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), "success", "APPLICATION", null,
+            "Приложение запущено.", "application_started", source: $"start|{Environment.ProcessId}|{DateTimeOffset.UtcNow:yyyyMMddHHmmss}");
         loading = true;
         slots.ItemsSource = profiles.Profiles.Select(ProfileChoice).ToArray(); slots.SelectedIndex = profiles.SelectedSlot;
         loading = false;
@@ -133,7 +145,7 @@ internal sealed partial class MainWindow : Window
         {
             if (notification != null) notification.Severity = InfoBarSeverity.Error;
             notice.Text = LocalOperationFailure.Message(error);
-            SetCorrection(new("Открыть журнал", "Журнал"), profiles.SelectedSlot);
+            SetCorrection(new("Открыть логи", "Логи"), profiles.SelectedSlot);
         }
         finally
         {
@@ -182,7 +194,7 @@ internal sealed partial class MainWindow : Window
         LoadManagedView(p);
         savedEditorState = EditorState();
         loading = false; dirty = false; RefreshUiState(); RequestProfileStatus();
-        if (pages.ContainsKey("Журнал")) RefreshLogs();
+        if (pages.ContainsKey("Логи")) RefreshLogs();
     }
     private ProfileStore Draft()
     {
@@ -224,6 +236,8 @@ internal sealed partial class MainWindow : Window
         {
             // Keep ComboBox containers alive. Replacing ItemsSource while WinUI
             // is committing a selection can invalidate its selected presenter.
+            if (profiles.Profiles.Any(p => !profileChoices.ContainsKey(p.Slot)))
+                slots.ItemsSource = profiles.Profiles.Select(p => profileChoices.TryGetValue(p.Slot, out var existing) ? existing.Item : ProfileChoice(p)).ToArray();
             foreach (var profile in profiles.Profiles)
                 if (profileChoices.TryGetValue(profile.Slot, out var choice)) choice.Update(profile);
             if (slots.SelectedIndex != profiles.SelectedSlot) slots.SelectedIndex = profiles.SelectedSlot;
@@ -262,7 +276,7 @@ internal sealed partial class MainWindow : Window
     private async Task SelectSlotAsync(int slot, bool reconnectIfActive = false)
     {
         CancelAutomaticStartup();
-        if (slot is < 0 or > 2 || slot == profiles.SelectedSlot) return;
+        if (slot < 0 || slot >= profiles.Profiles.Count || slot == profiles.SelectedSlot) return;
         // Save a valid draft instead of discarding it or asking on every switch.
         // An invalid draft stays in the editor, with the usual field guidance.
         var candidate = dirty ? Draft() : ProfileEdits.Clone(profiles);
@@ -366,6 +380,7 @@ internal sealed partial class MainWindow : Window
             var reply = await client.CallAsync(new());
             if (closing || exitPending) return;
             Update(reply); TryDeliverStartupNotification();
+            CollectSpeedSample(reply);
             if (reply.Snapshot is { } vkSnapshot) StartVkTurnWork(vkSnapshot);
             await mobileHotspot.ObserveOwnedAsync();
             await RefreshHotspotStateAsync();
@@ -390,6 +405,38 @@ internal sealed partial class MainWindow : Window
             }
         }
         finally { polling = false; }
+    }
+    private void CollectSpeedSample(RpcResponse reply)
+    {
+        if (!reply.Ok || reply.Snapshot is not { } snap) return;
+        var traffic = snap.Traffic;
+        if (traffic == null) return;
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        networkStats.AddSample(now, (double)(traffic.DownloadBitsPerSecond ?? 0m), (double)(traffic.UploadBitsPerSecond ?? 0m));
+
+        // Track active connection session
+        if (snap.State is "vpn_ready" or "proxy_ready" && snap.Slot is >= 0 && snap.Slot < profiles.Profiles.Count)
+        {
+            if (activeConnectionSessionId == null)
+            {
+                activeConnectionSessionId = Guid.NewGuid().ToString("N");
+                var profile = profiles.Profiles[snap.Slot.Value];
+                connectionHistory.RecordSession(new ConnectionSessionRecord
+                {
+                    Id = activeConnectionSessionId,
+                    ConnectedAt = now,
+                    Slot = snap.Slot.Value,
+                    ProfileName = profile.DisplayName,
+                    Server = profile.Connection.Host,
+                    Status = "active"
+                });
+            }
+        }
+        else if (activeConnectionSessionId != null)
+        {
+            connectionHistory.CloseActiveSession(activeConnectionSessionId, "Отключение", "completed");
+            activeConnectionSessionId = null;
+        }
     }
     private void Update(RpcResponse response, bool connectionReply = false)
     {

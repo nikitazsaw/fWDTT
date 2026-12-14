@@ -29,18 +29,24 @@ internal sealed partial class MainWindow
         Help(paneToggle, "Открыть или закрыть меню разделов приложения.");
         paneToggle.Click += (_, _) => navigation.IsPaneOpen = !navigation.IsPaneOpen;
         identity.Children.Add(paneToggle);
+
         var logo = new Image { Width = 36, Height = 36, Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(
             new Uri(Path.Combine(AppContext.BaseDirectory, "Fwdtt.png"))), Stretch = Microsoft.UI.Xaml.Media.Stretch.Uniform,
             VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetAccessibilityView(logo, AccessibilityView.Raw);
         identity.Children.Add(logo);
         var brand = new Grid { Height = 36, VerticalAlignment = VerticalAlignment.Center };
-        brand.Children.Add(new TextBlock { Text = "FWDTT", FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
-        var previousName = (TextBlock)XamlReader.Load("<TextBlock xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Text='WDTT Plus' FontSize='9' VerticalAlignment='Center' HorizontalAlignment='Center' Foreground='{ThemeResource TextFillColorSecondaryBrush}'/>");
-        previousName.RenderTransform = new Microsoft.UI.Xaml.Media.TranslateTransform { Y = 19 };
-        brand.Children.Add(previousName);
-        AutomationProperties.SetName(brand, "FWDTT, ранее WDTT Plus");
+        brand.Children.Add(new TextBlock { Text = "FWDTT", FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, CharacterSpacing = 20 });
+        var tagline = new TextBlock
+        {
+            Text = "PRIVATE NETWORK", FontSize = 8, CharacterSpacing = 140,
+            VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
+            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["QwdttTextSecondaryBrush"]
+        };
+        tagline.RenderTransform = new Microsoft.UI.Xaml.Media.TranslateTransform { Y = 19 };
+        brand.Children.Add(tagline);
+        AutomationProperties.SetName(brand, "FWDTT");
         identity.Children.Add(brand);
         panel.Children.Add(identity);
 
@@ -104,7 +110,7 @@ internal sealed partial class MainWindow
             headerStatusText.Text = label;
             AutomationProperties.SetName(headerStatus, label + ". Открыть подключение");
         }
-        string help = snapshot?.Slot is >= 0 and < 3 && ConnectionPresentation.CanStopRuntime(snapshot)
+        string help = snapshot?.Slot is >= 0 && snapshot.Slot < profiles.Profiles.Count && ConnectionPresentation.CanStopRuntime(snapshot)
             ? $"Подключение «{profiles.Profiles[snapshot.Slot.Value].DisplayName}». Открыть подробности." : "Открыть состояние и параметры подключения.";
         if (headerStatusHelp != help) { headerStatusHelp = help; Help(headerStatus, help); }
         string profileHelp = $"Профиль «{profiles.Profiles[profiles.SelectedSlot].DisplayName}». При активном соединении выбор заполненного профиля переключает подключение.";

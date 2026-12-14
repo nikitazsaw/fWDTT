@@ -2075,7 +2075,18 @@ object TunnelManager {
 
                 val binaryPath = context.applicationInfo.nativeLibraryDir + "/libclient.so"
                 val binaryFile = File(binaryPath)
-                
+
+                if (ProtocolLinks.normalizeProtocolId(params.linkProtocol) != ProtocolLinks.WDTT) {
+                    val mismatch = ProtocolLinks.parseProtocolMismatch(params.linkProtocol, params.sourceLink)
+                    if (mismatch != null) {
+                        updateLog("protocol_link_invalid", "Ошибка: $mismatch", 99, true)
+                        setConnectionIssue("Ссылка протокола недействительна", mismatch)
+                        running.value = false
+                        currentParams = null
+                        return@launch
+                    }
+                }
+
                 if (!binaryFile.exists()) {
                     updateLog("binary_error", "Ошибка: Бинарный файл не найден", 99, true)
                     setConnectionIssue("Не найден нативный клиент", "Переустановите APK или соберите приложение заново: внутри APK отсутствует libclient.so.")
@@ -2277,6 +2288,8 @@ object TunnelManager {
                 peerDnsWaitStartedAtMs = 0L
                 val startupLine = nativeClientStartupConfigLine(
                     NativeClientStartupSecrets(
+                        linkProtocol = params.linkProtocol,
+                        sourceLink = params.sourceLink,
                         vkHashes = if (teamsMode) "" else hashList.joinToString(","),
                         connectionPassword = params.connectionPassword,
                         customVkClientId = if (!teamsMode && !authorizedVk && params.customVkCredentialsEnabled) params.customVkClientId else "",
@@ -5123,6 +5136,9 @@ data class TunnelParams(
     val sni: String = "",
     val connectionPassword: String = "",
     val protocol: String = "udp",
+    // Тип протокола туннеля и исходная ссылка импорта (см. ProtocolLinks).
+    val linkProtocol: String = "",
+    val sourceLink: String = "",
     val vkCallsPreflight: Boolean = true,
     val rtNetwork: Boolean = false,
     val rtMasque: Boolean = false,

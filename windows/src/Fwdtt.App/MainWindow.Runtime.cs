@@ -23,7 +23,6 @@ internal sealed partial class MainWindow
     private readonly SecretBox proxyPassword = new() { Header = "Пароль прокси" };
     private readonly TextBlock workerLimit = Paragraph("");
     private readonly TextBlock runtimeDetails = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-    private readonly ComboBox logLevel = new() { Header = "Уровень журнала", ItemsSource = new[] { "Все", "Предупреждения и ошибки", "Информация", "Предупреждения", "Ошибки" }, SelectedIndex = 0 };
     private void WireAdvancedFields()
     {
         foreach (var field in new[] { experiment, fingerprint, captchaMode }) field.SelectionChanged += (_, _) => { ProfileFieldsChanged(); };
@@ -35,7 +34,6 @@ internal sealed partial class MainWindow
         proxyUser.TextChanged += (_, _) => { ProfileFieldsChanged(); };
         proxyPassword.PasswordChanged += (_, _) => { ProfileFieldsChanged(); };
         proxyAuth.Checked += (_, _) => RefreshUiState(); proxyAuth.Unchecked += (_, _) => RefreshUiState();
-        logLevel.SelectionChanged += (_, _) => RefreshLogs();
         Help(vkCalls, "Дополнительный способ анонимного подключения. При отказе используется основная цепочка. В режиме «С аккаунтом» отключён.");
     }
     private void LoadAdvancedSettings(Profile p)
@@ -80,7 +78,7 @@ internal sealed partial class MainWindow
     private void ShowConnectionNotice(ConnectionNotice update, int? slot = null, string code = "ok")
     {
         if (update.Code != "ok") code = update.Code;
-        var profile = profiles.Profiles[slot is >= 0 and < 3 ? slot.Value : profiles.SelectedSlot];
+        var profile = profiles.Profiles[slot is >= 0 && slot < profiles.Profiles.Count ? slot.Value : profiles.SelectedSlot];
         renderingConnectionNotice = true;
         try
         {
@@ -88,7 +86,7 @@ internal sealed partial class MainWindow
             { "error" => InfoBarSeverity.Error, "warning" => InfoBarSeverity.Warning, _ => InfoBarSeverity.Informational };
             notice.Text = ManagedProfiles.Redaction(profile).Clean(update.Text);
             if (update.Text.Length > 0 && update.Level is "error" or "warning")
-                SetCorrection(ConnectionCorrections.Runtime(code, snapshot, proxyCheck, profile.Managed), slot is >= 0 and < 3 ? slot.Value : profiles.SelectedSlot);
+                SetCorrection(ConnectionCorrections.Runtime(code, snapshot, proxyCheck, profile.Managed), slot is >= 0 && slot < profiles.Profiles.Count ? slot.Value : profiles.SelectedSlot);
         }
         finally { renderingConnectionNotice = false; }
     }
@@ -105,7 +103,7 @@ internal sealed partial class MainWindow
     private async Task CopyProfileAsync()
     {
         int source = profiles.SelectedSlot;
-        var destinations = Enumerable.Range(0, 3).Where(i => i != source).ToArray();
+        var destinations = Enumerable.Range(0, profiles.Profiles.Count).Where(i => i != source).ToArray();
         var selection = new ComboBox { Header = "Заменить профиль", ItemsSource = destinations.Select(i => profiles.Profiles[i].DisplayName).ToArray(), SelectedIndex = 0 };
         var panel = new StackPanel { Spacing = 12 }; panel.Children.Add(Paragraph("Будут скопированы текущие поля, пароль, ВК-хеши и настройки прокси. Содержимое выбранного назначения будет заменено, включая его локальный SSH-доступ. Вход ВК, гостевая сессия и SSH-доступ исходного профиля не копируются. Соединение заменяемого профиля с входом ВК или гостевым доступом будет остановлено.")); panel.Children.Add(selection);
         var draft = Draft();
@@ -127,6 +125,16 @@ internal sealed partial class MainWindow
         if (!await ConfirmAsync("Очистить профиль?", "Будут удалены сохранённые параметры, пароль, ВК-хеши и локальный SSH-доступ выбранного профиля." + consequence, "Очистить")) return;
         await RemoveVkProfileAsync(slot);
         Commit(candidate); notice.Text = "Выбранный профиль очищен";
+    }
+    private Task AddProfileAsync()
+    {
+        var candidate = dirty ? Draft() : ProfileEdits.Clone(profiles);
+        candidate.Profiles.Add(Profile.Empty(candidate.Profiles.Count));
+        candidate.SelectedSlot = candidate.Profiles.Count - 1;
+        candidate.Validate();
+        Commit(candidate);
+        notice.Text = $"Добавлен профиль «{profiles.Profiles[profiles.SelectedSlot].DisplayName}». Настройте его параметры и сохраните.";
+        return Task.CompletedTask;
     }
     private async Task CheckHashesAsync()
     {
@@ -179,7 +187,7 @@ internal sealed partial class MainWindow
         if (response.Ok && proxyCheck != null && !ConnectionDiagnostics.Successful(proxyCheck.Results))
         {
             if (notification != null) notification.Severity = InfoBarSeverity.Warning;
-            int slot = snapshot?.Slot is >= 0 and < 3 ? snapshot.Slot.Value : profiles.SelectedSlot;
+            int slot = snapshot?.Slot is >= 0 && snapshot.Slot < profiles.Profiles.Count ? snapshot.Slot.Value : profiles.SelectedSlot;
             SetCorrection(ConnectionCorrections.Runtime("probe", snapshot, proxyCheck, profiles.Profiles[slot].Managed), slot);
         }
     }

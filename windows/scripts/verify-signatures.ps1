@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+﻿#Requires -Version 7.2
 param([Parameter(Mandatory)][string]$ArtifactDirectory, [Parameter(Mandatory)][string]$PublisherThumbprint,
     [AllowEmptyString()][ValidatePattern('^(|[A-Fa-f0-9]{64})$')][string]$UpdatePublisherSha256 = '', [string]$SetupExe,
     [string]$Package, [switch]$RequireTimestamp)

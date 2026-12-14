@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory)][string]$Package,
     [Parameter(Mandatory)][string]$Icon,
     [Parameter(Mandatory)][string]$OutputDirectory,

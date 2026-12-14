@@ -14,7 +14,7 @@ public sealed class ConnectionJournal
     private long sequence;
     public void Add(string message, string level = "info", bool stateChange = false, int? slot = null, string code = "")
     {
-        if (slot is < 0 or > 2) throw new ArgumentOutOfRangeException(nameof(slot));
+        if (slot < 0) throw new ArgumentOutOfRangeException(nameof(slot));
         message = new Redactor([]).Clean(message);
         long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         bool grouped = level == "info" && !stateChange && IsRoutine(message);

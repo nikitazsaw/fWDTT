@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Sockets;
 using Fwdtt.Core;
 using Fwdtt.Protocol;
@@ -18,7 +18,7 @@ public sealed class ConnectionDiagnosticsTests
     [InlineData("disconnected", 1, 2, 2)]
     [InlineData("other_user_active", 1, 2, 2)]
     [InlineData("vpn_ready", null, 2, 2)]
-    [InlineData("error", 7, 2, 2)]
+    [InlineData("error", 7, 2, 7)]
     public void ReportUsesOperationProfileIncludingFailedAttemptsAndFallsBackWhenInactive(string state, int? operationSlot, int selected, int expected)
     {
         var snapshot = new ServiceSnapshot(state, operationSlot, 1, "vpn", "Ethernet", []);

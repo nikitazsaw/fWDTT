@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Проверка состава локальной сборки и воспроизводимые компоненты WiX."""
 import argparse
 import hashlib

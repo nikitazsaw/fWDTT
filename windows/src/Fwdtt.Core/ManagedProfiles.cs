@@ -200,7 +200,7 @@ public sealed partial class ManagedProfiles(IProfileVault vault, IRemoteGateway 
         if (before.DeviceId != after.DeviceId || before.StorageRevision != after.StorageRevision) throw new ProfileEditException("Профили изменены во время запроса. Перезагрузите их.");
     }
     private static IReadOnlyCollection<string> Bindings(ProfileStore store) => store.Profiles.Where(x => x.Managed && RemoteDocuments.Opaque(x.Binding)).Select(x => x.Binding).Distinct().ToArray();
-    private static void Slot(int slot) { if (slot is < 0 or > 2) throw new ArgumentException(); }
+    private static void Slot(int slot) { if (slot < 0) throw new ArgumentException(); }
     private static Profile Required(ProfileStore store, int slot)
     {
         var p = store.Profiles[slot];

@@ -21,19 +21,19 @@ internal sealed partial class MainWindow
     {
         "Меню" => "\uE700",
         "Подключение" or "Данные подключения" => "\uE71B",
-        "Подключения" or "Мой профиль" or "Профили" or "Параметры профиля" or "Сохранённые настройки подключений" or "Управление профилем" => "\uE77B",
+        "Подключения" or "Профили" or "Мой профиль" or "Параметры профиля" or "Сохранённые настройки подключений" or "Управление профилем" => "\uE77B",
         "Импорт и экспорт" or "Добавить подключение" or "С чего начать" or "Ссылка или файл подключения" or "Передать подключение" => "\uE8B5",
         "Доступ и хеши" => "\uE734",
-        "Правила сети" or "Маршрутизация" or "Правила VPN" or "Правила выбранного профиля" => "\uE8AB",
-        "Доверенные сети" or "Сеть" => "\uE701",
+        "Правила сети" or "Сеть" or "Маршрутизация" or "Правила VPN" or "Правила выбранного профиля" => "\uE8AB",
+        "Доверенные сети" => "\uE701",
         "Мой сервер" or "Свой сервер" or "Сервер" or "Настройки сервера" => "\uE968",
         "Клиенты сервера" => "\uE716",
         "SSH-доступ" => "\uE756",
         "Резервные копии" or "Копии на сервере" => "\uE8B7",
         "Установка сервера" or "Установка и обновление" or "Обновления" => "\uE896",
-        "Диагностика" or "Состояние подключения" or "Состояние и диагностика" or "Проверки и отчёты" => "\uE9D9",
-        "Журнал" or "Журнал подключения" => "\uE8A5",
-        "Параметры" => "\uE713",
+        "Диагностика" or "Мониторинг" or "Состояние подключения" or "Состояние и диагностика" or "Проверки и отчёты" => "\uE9D9",
+        "Логи" or "Журнал" or "Журнал подключения" or "Журнал событий" => "\uE8A5",
+        "Система" or "Параметры" => "\uE713",
         "Доступ" or "Активировать" => "\uE73E",
         "Деактивировать" => "\uE711",
         "Отвязать устройство" => "\uE8EA",
@@ -42,11 +42,11 @@ internal sealed partial class MainWindow
         "Изменить срок" => "\uE787",
         "Изменить пароль" or "Изменить VK-хеши" => "\uE8D7",
         "Изменить порты" => "\uE968",
-        "Квота и скорость" or "Скорость и трафик" or "Замер скорости" => "\uE9D9",
+        "Квота и скорость" or "Скорость и трафик" or "Замер скорости" or "Сетевой мониторинг" => "\uE9D9",
         "История устройств и трафик" => "\uE81C",
         "Сведения о клиенте" => "\uE946",
         _ when label.StartsWith("Экспортировать") || label.StartsWith("Импортировать") => "\uE8B5",
-        "Настройки" or "Оформление" => "\uE713",
+        "Настройки" or "Оформление" or "Внешний вид" => "\uE713",
         "О приложении" => "\uE946",
         "Дополнительное действие" => "\uEB51",
         "Режим работы" or "Режим выбранного профиля" or "Локальный прокси" or "Подключение к прокси" => "\uE774",
@@ -60,8 +60,8 @@ internal sealed partial class MainWindow
 
     private static Border IconTile(string label)
     {
-        var tile = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='34' Height='34' CornerRadius='9' Background='{ThemeResource SystemFillColorAttentionBackgroundBrush}'/>");
-        var icon = (FontIcon)XamlReader.Load($"<FontIcon xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Glyph='{IconGlyph(label)}' FontFamily='Segoe Fluent Icons, Segoe MDL2 Assets' FontSize='18' IsTextScaleFactorEnabled='False' Foreground='{{ThemeResource SystemFillColorAttentionBrush}}'/>");
+        var tile = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Background = (Brush)Application.Current.Resources["QwdttAccentSoftBrush"] };
+        var icon = new FontIcon { Glyph = IconGlyph(label), FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 18, IsTextScaleFactorEnabled = false, Foreground = (Brush)Application.Current.Resources["QwdttPrimaryBrush"] };
         AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
         tile.Child = icon;
         return tile;

@@ -92,7 +92,7 @@ internal sealed partial class MainWindow
 
     private readonly TextBlock proxySharingFeedback = Paragraph("");
     private ProxyShareState? CurrentProxySharing() => proxySharing.Current(uiServiceAvailable ? snapshot : null,
-        snapshot?.Slot is >= 0 and < 3 ? profiles.Profiles[snapshot.Slot.Value].DisplayName : "");
+        snapshot?.Slot is >= 0 && snapshot.Slot < profiles.Profiles.Count ? profiles.Profiles[snapshot.Slot.Value].DisplayName : "");
     private string ProxySharingKey(ProxyShareState? value) => value == null ? "" : $"{value.InstanceId}:{value.Generation}:{snapshot!.Mode}:{snapshot.ProxyPort}:{snapshot.ProxyAccess}:{snapshot.ProxyLanAddress}:{value.Authentication}:{value.CredentialsIncluded}:{value.Options[0].Name}";
     private ProxyShareOption CurrentProxyOption(string expected, string protocol, string host)
     {

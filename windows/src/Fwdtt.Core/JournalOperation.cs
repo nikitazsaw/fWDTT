@@ -12,7 +12,7 @@ public sealed record JournalOperation
     {
         Action = KnownAction(action) ? action : "Действие приложения";
         Section = KnownSection(section) ? section : "Приложение";
-        Slot = slot is >= 0 and <= 2 ? slot : null;
+        Slot = slot is >= 0 ? slot : null;
         Level = level is "info" or "warning" or "error" ? level : "error";
     }
     public static JournalOperation Capture(string action, string section, int slot, string level)
@@ -22,7 +22,7 @@ public sealed record JournalOperation
         if (action is "Подключить" or "Повторить подключение" or "Подготовить готовый профиль" or
             "Переключить профиль" or "Восстановить VPN после доверенной сети" or "Остановить хот-спот")
             section = "Подключение";
-        return new(action, section, section is "Настройки" or "Журнал" or "Приложение и устройство" ? null : slot, level);
+        return new(action, section, section is "Настройки" or "Журнал" or "Логи" or "Диагностика" or "Приложение и устройство" ? null : slot, level);
     }
     public string Describe(string reason) => Section + " · «" + Action + "»: " + reason;
     public static bool KnownSection(string value) => sections.Contains(value);
@@ -44,9 +44,11 @@ public sealed record JournalOperation
         "Правила VPN",
         "Доверенные сети",
         "Состояние подключения",
+        "Диагностика",
         "Приложение и устройство",
         "Диагностика сервера",
         "Журнал",
+        "Логи",
         "Настройки",
         "Доступ и хеши",
         "Приложение",

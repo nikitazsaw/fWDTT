@@ -68,13 +68,21 @@ internal sealed class FwdttService : ServiceBase
     protected override void OnStart(string[] args)
     {
         using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Fwdtt");
-        string sid = key?.GetValue("AuthorizedUserSid") as string ?? throw new InvalidOperationException("Service user is not configured");
-        authorized = new(sid);
-        if (!authorized.IsAccountSid()) throw new InvalidOperationException("Service user must be an account SID");
+        string? sid = key?.GetValue("AuthorizedUserSid") as string;
         allowInteractiveUsers = key?.GetValue("AllowInteractiveUsers") is int allow && allow == 1;
-        string recoveryUser = key?.GetValue("RuntimeUserSid") as string ?? sid;
-        try { if (!new SecurityIdentifier(recoveryUser).IsAccountSid()) recoveryUser = sid; }
-        catch (ArgumentException) { recoveryUser = sid; }
+        if (!string.IsNullOrWhiteSpace(sid))
+        {
+            authorized = new(sid);
+            if (!authorized.IsAccountSid()) throw new InvalidOperationException("Service user must be an account SID");
+        }
+        else if (!allowInteractiveUsers)
+        {
+            throw new InvalidOperationException("Service user is not configured");
+        }
+        string fallbackUser = authorized?.Value ?? "interactive";
+        string recoveryUser = key?.GetValue("RuntimeUserSid") as string ?? fallbackUser;
+        try { if (!new SecurityIdentifier(recoveryUser).IsAccountSid()) recoveryUser = fallbackUser; }
+        catch (ArgumentException) { recoveryUser = fallbackUser; }
         users.Add(recoveryUser, runtime);
         runtime.CleanupProxyRules();
         runtime.RecoverSharing();
@@ -126,7 +134,8 @@ internal sealed class FwdttService : ServiceBase
         acl.SetAccessRuleProtection(true, false);
         acl.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny));
         acl.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), PipeAccessRights.FullControl, AccessControlType.Allow));
-        acl.AddAccessRule(new(authorized!, PipeAccessRights.ReadWrite, AccessControlType.Allow));
+        if (authorized != null)
+            acl.AddAccessRule(new(authorized, PipeAccessRights.ReadWrite, AccessControlType.Allow));
         if (allowInteractiveUsers)
             acl.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.InteractiveSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow));
         return NamedPipeServerStreamAcl.Create(PipeProtocol.PipeName, PipeDirection.InOut, 4, PipeTransmissionMode.Byte,

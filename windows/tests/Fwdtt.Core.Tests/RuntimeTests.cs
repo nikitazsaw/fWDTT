@@ -56,11 +56,12 @@ public sealed class RuntimeTests
         Assert.Throws<ArgumentException>(() => TransportStart.Arguments(Request(), 0, 0, "192.0.2.53"));
     }
     [Fact]
-    public void ExactlyThreeProfilesAndStableRandomIdentitySurviveSerialization()
+    public void ProfilesAreUnlimitedAndStableRandomIdentitySurvivesSerialization()
     {
         var store = new ProfileStore(); store.Validate();
-        var copy = JsonSerializer.Deserialize<ProfileStore>(JsonSerializer.Serialize(store))!; copy.Validate();
+        var copy = JsonSerializer.Deserialize<ProfileStore>(JsonSerializer.Serialize(store))!;
         Assert.Equal(store.DeviceId, copy.DeviceId); Assert.Equal(3, copy.Profiles.Count);
-        copy.Profiles.Add(new() { Slot = 3 }); Assert.Throws<InvalidDataException>(copy.Validate);
+        copy.Profiles.Add(Profile.Empty(3)); copy.Validate();
+        copy.Profiles[3] = new() { Slot = 9 }; Assert.Throws<InvalidDataException>(copy.Validate);
     }
 }

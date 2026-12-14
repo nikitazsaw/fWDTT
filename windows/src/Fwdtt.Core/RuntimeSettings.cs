@@ -29,7 +29,7 @@ public static class RuntimeSettings
     private static StartRequest Create(ProfileStore store, int slot, bool managedAllowed)
     {
         store.Validate();
-        if (slot is < 0 or > 2) throw new ProfileEditException("Выберите профиль 1, 2 или 3.");
+        if (slot < 0 || slot >= store.Profiles.Count) throw new ProfileEditException("Выберите профиль.");
         var profile = ProfileEdits.Clone(store).Profiles[slot];
         if (profile.Managed && !managedAllowed) throw new ProfileEditException("Перед запуском управляемого профиля требуется проверка доступа.");
         if (!profile.Options.ProxyAuthentication) { profile.Options.ProxyUsername = ""; profile.Options.ProxyPassword = ""; }
@@ -38,7 +38,8 @@ public static class RuntimeSettings
             Sni = profile.Sni, Options = profile.Options, Routing = RoutingRules.Active(profile.Routing),
             TrustedNetworks = profile.TrustedNetworks, ManagedProfile = profile.Managed,
             VkTeams = profile.VkTeams, TeamsProfileId = profile.TeamsProfileId,
-            VkAuthorized = profile.VkAuthorized, VkAccountScope = profile.VkAuthorized ? VkAccountPolicy.Scope(store, slot) : "" };
+            VkAuthorized = profile.VkAuthorized, VkAccountScope = profile.VkAuthorized ? VkAccountPolicy.Scope(store, slot) : "",
+            Protocol = profile.Protocol, SourceLink = profile.SourceLink };
         StartValidation.Validate(result);
         return result;
     }

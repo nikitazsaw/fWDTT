@@ -43,6 +43,11 @@ public sealed class StartRequest
     public bool ConfirmRemoteDisconnect { get; set; }
     public bool VkAuthorized { get; set; }
     public bool VkTeams { get; set; }
+    // Тип протокола туннеля: пусто/wdtt, csqtt, rovs, jorey, mrtt, tots.
+    // Не путать с транспортным выбором udp/tcp в RuntimeOptions/настройках.
+    public string Protocol { get; set; } = "";
+    // Исходная ссылка не-wdtt протокола; параметры извлекаются из неё при запуске.
+    public string SourceLink { get; set; } = "";
     public string TeamsProfileId { get; set; } = "";
     public string VkAccountScope { get; set; } = "";
     public override string ToString() => "StartRequest [protected]";

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Destination, [string]$Installer)
+﻿param([Parameter(Mandatory)][string]$Destination, [string]$Installer)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if ($env:OS -ne 'Windows_NT') { throw 'Проверка подписи Microsoft требует Windows.' }

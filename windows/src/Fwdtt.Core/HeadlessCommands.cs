@@ -214,7 +214,7 @@ public sealed class HeadlessCommands(IProfileVault vault, Func<RpcRequest, Cance
         }
     }
     private static string Describe(ServiceSnapshot? snapshot) => StatusText.State(snapshot?.State ?? "") +
-        (snapshot?.Slot is >= 0 and <= 2 ? $" · профиль {snapshot.Slot + 1}" : "") +
+        (snapshot?.Slot is >= 0 ? $" · профиль {snapshot.Slot + 1}" : "") +
         (snapshot?.ProxyPort is >= 1024 and <= 65535 ? $" · 127.0.0.1:{snapshot.ProxyPort}" : "") +
         string.Concat((snapshot?.HashChecks ?? []).Select(x => $"\nVK-хеш {x.Index}: {StatusText.Hash(x.State)}"));
     private static void Require(bool condition) { if (!condition) throw new ArgumentException(); }

@@ -15,7 +15,7 @@ public static class RoutingProfileCopy
     public static ProfileStore Create(ProfileStore before, int source, int destination, RoutingOptions routing)
     {
         before.Validate();
-        if (source is < 0 or > 2 || destination is < 0 or > 2 || source == destination)
+        if (source < 0 || source >= before.Profiles.Count || destination < 0 || destination >= before.Profiles.Count || source == destination)
             throw new ProfileEditException("Выберите другой профиль.");
         RoutingRules.Validate(routing);
         var candidate = ProfileEdits.Clone(before);

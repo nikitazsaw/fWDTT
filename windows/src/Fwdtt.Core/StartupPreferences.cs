@@ -17,8 +17,8 @@ public sealed record StartupPreferences
 
     public void Validate()
     {
-        if (!Enum.IsDefined(Mode) || ProfileSlot is < 0 or > 2 || Resume is { } r &&
-            (r.Slot is < 0 or > 2 || r.RecordedAt <= 0 || r.Identity == null || r.Identity.Length != 64 || !r.Identity.All(Uri.IsHexDigit)))
+        if (!Enum.IsDefined(Mode) || ProfileSlot < 0 || Resume is { } r &&
+            (r.Slot < 0 || r.RecordedAt <= 0 || r.Identity == null || r.Identity.Length != 64 || !r.Identity.All(Uri.IsHexDigit)))
             throw new InvalidDataException("Настройки автозапуска повреждены.");
     }
     public int? Target(ProfileStore store) => Mode switch {
@@ -28,7 +28,7 @@ public sealed record StartupPreferences
     };
     public static ProfileStore AtSlot(ProfileStore store, int slot)
     {
-        if (slot is < 0 or > 2) throw new InvalidDataException();
+        if (slot < 0 || slot >= store.Profiles.Count) throw new InvalidDataException();
         var copy = ProfileEdits.Clone(store); copy.SelectedSlot = slot; return copy;
     }
     public bool MatchesResume(ProfileStore store, int slot) => Mode != StartupConnectionMode.Restore ||

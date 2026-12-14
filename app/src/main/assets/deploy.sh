@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-#  TARVIS Server — Универсальный установщик для VPS
+#  FWDTT Server — Универсальный установщик для VPS
 #  Поддержка: Debian 11+, Ubuntu 20.04+, CentOS/RHEL/Fedora/AlmaLinux/Rocky
 #  Версия: 3.17  |  Дата: 2026-11-24
 #  NAT:  MASQUERADE через iptables
@@ -293,7 +293,7 @@ assert_no_network_collision() {
         die "Интерфейс wdtt0 уже используется. Чужой интерфейс не удаляется."
     fi
     [ -z "$(ss -H -lun "sport = :$DTLS_PORT")" ] && [ -z "$(ss -H -lun "sport = :$WG_PORT")" ] ||
-        die "Выбранный UDP-порт занят другой службой. Измените порты TARVIS и повторите установку."
+        die "Выбранный UDP-порт занят другой службой. Измените порты FWDTT и повторите установку."
     ip -4 route show table all | awk '
       function address(s,a,n){n=split(s,a,".");if(n!=4)return -1;return ((a[1]*256+a[2])*256+a[3])*256+a[4]}
       BEGIN{target=((10*256+66)*256+66)*256;conflict=0}
@@ -389,7 +389,7 @@ fw_add_mss_clamping() {
     local subnet="$1"
     case "$FW_BACKEND" in
         iptables)
-            # Применяем правило ТОЛЬКО к нашей подсети TARVIS
+            # Применяем правило ТОЛЬКО к нашей подсети FWDTT
             iptables -t mangle -C FORWARD -s "$subnet" -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment "$IPT_COMMENT" -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || \
                 iptables -t mangle -I FORWARD -s "$subnet" -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment "$IPT_COMMENT" -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true
             iptables -t mangle -C FORWARD -d "$subnet" -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment "$IPT_COMMENT" -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || \
@@ -482,7 +482,7 @@ validate_deploy_data_mode() {
             if [ -e "$WDTT_SYSTEMD_UNIT_PATH" ] || [ -L "$WDTT_SYSTEMD_UNIT_PATH" ] ||
                [ -e "$WDTT_SERVER_BINARY_PATH" ] || [ -L "$WDTT_SERVER_BINARY_PATH" ] ||
                wdtt_config_state_present "$WDTT_CONFIG_DIR"; then
-                die "Первичная установка остановлена: после проверки появились следы TARVIS"
+                die "Первичная установка остановлена: после проверки появились следы FWDTT"
             fi
             ;;
         preserve)
@@ -533,7 +533,7 @@ validate_deploy_data_mode() {
             ;;
     esac
     if [ -e "$database" ] && [ "$WDTT_PRESERVE_DATA" != "1" ]; then
-        die "Найдена существующая база TARVIS. Обновление разрешено только в режиме сохранения; явный сброс должен заранее удалить старую базу после подтверждения в приложении."
+        die "Найдена существующая база FWDTT. Обновление разрешено только в режиме сохранения; явный сброс должен заранее удалить старую базу после подтверждения в приложении."
     fi
     if [ "$WDTT_PRESERVE_DATA" = "1" ]; then
         [ -f "$database" ] && [ ! -L "$database" ] && [ -s "$database" ] ||
@@ -542,9 +542,9 @@ validate_deploy_data_mode() {
     fi
     if [ -n "$WDTT_STAGED_DB" ]; then
         [ -f "$WDTT_STAGED_DB" ] && [ ! -L "$WDTT_STAGED_DB" ] && [ -s "$WDTT_STAGED_DB" ] ||
-            die "Подготовленная база TARVIS отсутствует или небезопасна"
+            die "Подготовленная база FWDTT отсутствует или небезопасна"
         [ "$(stat -c '%a' "$WDTT_STAGED_DB")" = "600" ] ||
-            die "Подготовленная база TARVIS должна иметь права 600"
+            die "Подготовленная база FWDTT должна иметь права 600"
     fi
 }
 
@@ -552,14 +552,14 @@ validate_deploy_data_mode() {
 #  WDTT PLUS SERVER DEPLOYMENT
 # ══════════════════════════════════════════════════════════════════════════════
 
-# ─── Очистка старого TARVIS ─────────────────────────────────────────────────────
+# ─── Очистка старого FWDTT ─────────────────────────────────────────────────────
 wdtt_cleanup() {
     prog 0.05 "Очистка..."
-    echo "🧹 Очистка старой установки TARVIS..."
+    echo "🧹 Очистка старой установки FWDTT..."
 
     systemctl unmask wdtt 2>/dev/null || true
     systemctl stop wdtt 2>/dev/null || true
-    cleanup_wdtt_network || die "Не удалось безопасно восстановить сеть TARVIS; данные и журнал сохранены."
+    cleanup_wdtt_network || die "Не удалось безопасно восстановить сеть FWDTT; данные и журнал сохранены."
     if ip link show "$WDTT_IFACE" >/dev/null 2>&1; then
         die "Интерфейс wdtt0 уже существует без подтверждённого владения. Чужой интерфейс не удаляется."
     fi
@@ -593,7 +593,7 @@ setup_nat_and_firewall() {
 
     log_info "WAN-интерфейс: $iface"
 
-    # === TARVIS порты ===
+    # === FWDTT порты ===
     # App-owned units opt into exactly these UDP permits with -manage-input.
     # INPUT/NAT/FORWARD are created by wdtt-server after its durable checkpoint.
     # Duplicating them here would make a failed first install unrollable.
@@ -603,7 +603,7 @@ setup_nat_and_firewall() {
     else
         echo "Сервер настроит MASQUERADE на $iface для 10.66.66.0/24 после сохранения сетевого журнала"
     fi
-    echo "UDP-порты TARVIS: ${DTLS_PORT} (DTLS), ${WG_PORT} (WireGuard)"
+    echo "UDP-порты FWDTT: ${DTLS_PORT} (DTLS), ${WG_PORT} (WireGuard)"
     echo "Настройка TCP MSS Clamping будет проверена сервером при запуске"
 }
 
@@ -650,10 +650,10 @@ setup_wdtt_binary() {
     secure_preserved_config
 }
 
-# ─── Systemd-сервис TARVIS ─────────────────────────────────────────────────────
+# ─── Systemd-сервис FWDTT ─────────────────────────────────────────────────────
 setup_wdtt_service() {
     prog 0.75 "Сервис..."
-    echo "🔧 Создание systemd-сервиса TARVIS..."
+    echo "🔧 Создание systemd-сервиса FWDTT..."
 
 local unit_tmp="/etc/systemd/system/.wdtt.service.new"
 local dns_arg=""
@@ -663,7 +663,7 @@ cat > "$unit_tmp" << WDTTSVC
 # ${WDTT_ANDROID_DEPLOY_MARKER}
 # ${WDTT_ANDROID_CONTRACT_MARKER}
 [Unit]
-Description=TARVIS Server
+Description=FWDTT Server
 After=network.target network-online.target
 Wants=network-online.target
 
@@ -741,10 +741,10 @@ update_preserved_installation() {
     fi
 }
 
-# ─── Запуск TARVIS ─────────────────────────────────────────────────────────────
+# ─── Запуск FWDTT ─────────────────────────────────────────────────────────────
 start_wdtt() {
     prog 0.90 "Запуск..."
-    echo "🚀 Запуск TARVIS Server..."
+    echo "🚀 Запуск FWDTT Server..."
 
     if [ ! -f /usr/local/bin/wdtt-server ]; then
         echo "⚠ wdtt-server не установлен — запуск пропущен"
@@ -785,7 +785,7 @@ start_wdtt() {
 
 # ─── Команда: uninstall ──────────────────────────────────────────────────────
 do_uninstall() {
-    log_step "Удаление TARVIS..."
+    log_step "Удаление FWDTT..."
 
     systemctl stop wdtt 2>/dev/null || true
     cleanup_wdtt_network || die "Восстановление сети не завершено; установочные файлы и журнал сохранены."
@@ -803,12 +803,12 @@ do_uninstall() {
     # Historical sysctl files may have administrator edits. Do not delete them
     # or reapply every host sysctl as a side effect of removing WDTT.
 
-    log_info "TARVIS удалён. База доступа сохранена: ${WDTT_CONFIG_DIR}/${WDTT_ACCESS_DB}"
+    log_info "FWDTT удалён. База доступа сохранена: ${WDTT_CONFIG_DIR}/${WDTT_ACCESS_DB}"
 }
 
 # ─── Команда: status ─────────────────────────────────────────────────────────
 do_status() {
-    echo "Статус TARVIS:"
+    echo "Статус FWDTT:"
     echo ""
     if systemctl is-active wdtt &>/dev/null; then
         log_info "Сервис: АКТИВЕН"
@@ -832,7 +832,7 @@ do_status() {
 # ══════════════════════════════════════════════════════════════════════════════
 main() {
     echo "╔══════════════════════════════════════════════════════════════╗"
-    echo "║       TARVIS Server — Installer v${SCRIPT_VERSION}                    ║"
+    echo "║       FWDTT Server — Installer v${SCRIPT_VERSION}                    ║"
     echo "║       DTLS: ${DTLS_PORT}  |  WG: ${WG_PORT}  |  SSH: ${SSH_PORT}       ║"
     echo "╚══════════════════════════════════════════════════════════════╝"
 
@@ -844,7 +844,7 @@ main() {
     validate_runtime_limits
 
     mkdir -p "$(dirname "$LOG_FILE")"
-    echo "=== TARVIS Installer v${SCRIPT_VERSION} — $(date) ===" >> "$LOG_FILE"
+    echo "=== FWDTT Installer v${SCRIPT_VERSION} — $(date) ===" >> "$LOG_FILE"
 
     case "$action" in
         status|--status|-s)

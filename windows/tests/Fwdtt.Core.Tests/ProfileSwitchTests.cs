@@ -1,4 +1,4 @@
-using Fwdtt.Protocol;
+﻿using Fwdtt.Protocol;
 
 namespace Fwdtt.Core.Tests;
 
@@ -66,7 +66,7 @@ public sealed class ProfileSwitchTests
         Assert.False(ProfileSwitch.CanReplace(new(Guid.Empty, 7), Current(), true));
         Assert.False(ProfileSwitch.CanReplace(new(Instance, -1), Current(generation: -1), true));
         Assert.False(ProfileSwitch.ShouldReconnect(null, 1));
-        Assert.False(ProfileSwitch.ShouldReconnect(Current(), 3));
+        Assert.False(ProfileSwitch.ShouldReconnect(Current(), -1));
         Assert.False(ProfileSwitch.ShouldReconnect(Current(slot: null), 1));
     }
 

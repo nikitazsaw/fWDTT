@@ -107,6 +107,9 @@ cmd/wdtt-load/
 /sources-qwdtt/
 /fresh-wdtt/
 /windows/artifacts/
+/windows/Fwdtt.Publish/
+/windows/Fwdtt.Setup/
+/windows/publish/
 /windows/src/*/bin/
 /windows/src/*/obj/
 /windows/tests/*/bin/

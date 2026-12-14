@@ -182,17 +182,17 @@ internal sealed partial class MainWindow
             { availableApplicationUpdate = pending.Update; updatePackageReady = true; }
             else
             {
-                notice.Text = "Проверяю выпуски Windows…"; updateSettings.LastCheckedAt = UpdateNow; SaveUpdatePreferences(); updateCheckStatus.Text = notice.Text;
+                notice.Text = "Проверяю выпуски FWDTT…"; updateSettings.LastCheckedAt = UpdateNow; SaveUpdatePreferences(); updateCheckStatus.Text = notice.Text;
                 availableApplicationUpdate = await new ApplicationUpdates(http).CheckAsync(InstalledUpdateVersion, cancellation.Token, updateSettings.IncludePrereleases);
                 updatePackageReady = false;
             }
-            if (availableApplicationUpdate == null) { notice.Text = "Обновлений Windows в выбранном канале не найдено."; updateCheckStatus.Text = notice.Text; return; }
+            if (availableApplicationUpdate == null) { notice.Text = "Обновлений FWDTT в выбранном канале не найдено."; updateCheckStatus.Text = notice.Text; return; }
             updateCheckStatus.Text = $"Доступна версия {availableApplicationUpdate.DisplayVersion}.";
             RefreshApplicationUpdateDetails(availableApplicationUpdate);
             updateSettings.PostponedUntil = 0; SaveUpdatePreferences(); RefreshApplicationUpdateNotice();
             var update = availableApplicationUpdate;
             bool verifiable = UpdateInstaller().CanVerify(update) && ApplicationUpdateTransaction.CanDownload(update, InstalledUpdateVersion);
-            var prompt = Dialog("Доступно обновление Windows", Paragraph($"Версия {update.DisplayVersion}, {DataSize.Format(update.Bytes)}. " +
+            var prompt = Dialog("Доступно обновление FWDTT", Paragraph($"Версия {update.DisplayVersion}, {DataSize.Format(update.Bytes)}. " +
                 (verifiable ? "Профили сохранятся. Установка потребует отдельного подтверждения." : "Встроенная проверка этого выпуска недоступна; можно открыть официальную страницу GitHub.")),
                 updatePackageReady ? "Установить" : verifiable ? "Скачать" : "Открыть выпуск");
             prompt.CloseButtonText = "Отложить на 24 часа";

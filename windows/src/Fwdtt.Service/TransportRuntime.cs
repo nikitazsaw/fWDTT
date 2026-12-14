@@ -88,7 +88,7 @@ internal sealed partial class TransportRuntime : IAsyncDisposable
             journal.Add(message, level, changed, desired?.Slot ?? lastSlot, code);
         }
     }
-    public Task ConnectAsync(StartRequest start, CancellationToken token) => StartAsync(start, false, token);
+    public Task ConnectAsync(StartRequest start, CancellationToken token) => StartAsync(start, false, token, explicitUserConnect: true);
     public void CleanupProxyRules()
     {
         try { ProxyFirewall.RemoveStale(Path.Combine(AppContext.BaseDirectory, "fwdtt-client.exe")); }
@@ -107,7 +107,7 @@ internal sealed partial class TransportRuntime : IAsyncDisposable
         }
         finally { gate.Release(); }
     }
-    public Task CheckHashesAsync(StartRequest start, CancellationToken token) => StartAsync(start, true, token);
+    public Task CheckHashesAsync(StartRequest start, CancellationToken token) => StartAsync(start, true, token, explicitUserConnect: true);
     public async Task RetryProxyFirewallAsync(RuntimeExpectation expected, CancellationToken token)
     {
         await gate.WaitAsync(token);
@@ -136,8 +136,8 @@ internal sealed partial class TransportRuntime : IAsyncDisposable
         return StartAsync(start, false, token, expected);
     }
     public Task ConnectIfCurrentAsync(StartRequest start, RuntimeExpectation expected, CancellationToken token) =>
-        StartAsync(start, false, token, expected, replaceCurrent: true);
-    private async Task StartAsync(StartRequest start, bool checkHashes, CancellationToken token, RuntimeExpectation? expected = null, bool replaceCurrent = false)
+        StartAsync(start, false, token, expected, replaceCurrent: true, explicitUserConnect: true);
+    private async Task StartAsync(StartRequest start, bool checkHashes, CancellationToken token, RuntimeExpectation? expected = null, bool replaceCurrent = false, bool explicitUserConnect = false)
     {
         if (!checkHashes) PrepareMobileRequest(start);
         StartValidation.Validate(start, checkHashes);
@@ -193,7 +193,7 @@ internal sealed partial class TransportRuntime : IAsyncDisposable
             // Сеть могла перестать быть доверенной, пока завершался прежний процесс.
             if (!checkHashes && start.Mode == "vpn" && !start.ConfirmRemoteDisconnect && remoteManagementActive())
             { CancelDesired(); Event("disconnected", "Запуск VPN остановлен: требуется подтверждение удалённого доступа"); throw new RemoteManagementException(); }
-            await LaunchAsync(start, underlay, token, retryPending: expected == null);
+            await LaunchAsync(start, underlay, token, retryPending: explicitUserConnect);
         }
         catch (ProxyNetworkUnavailableException) when (changingConnection && desired != null)
         { await StopChildAsync(); Event("waiting_network", "Выбранная сеть прокси недоступна. Ожидаем её восстановления."); }

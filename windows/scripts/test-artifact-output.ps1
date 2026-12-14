@@ -1,4 +1,4 @@
-param([string]$ScriptPath = (Join-Path $PSScriptRoot 'artifact-output.ps1'))
+﻿param([string]$ScriptPath = (Join-Path $PSScriptRoot 'artifact-output.ps1'))
 $ErrorActionPreference = 'Stop'
 . $ScriptPath
 $root = Join-Path ([IO.Path]::GetTempPath()) ('fwdtt-artifact-test-' + [guid]::NewGuid().ToString('N'))

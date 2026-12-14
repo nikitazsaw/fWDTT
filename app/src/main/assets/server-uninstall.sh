@@ -53,10 +53,10 @@ for path in "$BINARY" "$SYSCTL"; do
 done
 for path in "$CONFIG/passwords.json" "$CONFIG/wg-keys.dat"; do
     ! wdtt_remove_present "$path" || wdtt_remove_regular "$path" ||
-        wdtt_remove_error 'Небезопасный файл данных TARVIS.'
+        wdtt_remove_error 'Небезопасный файл данных FWDTT.'
 done
 for path in "$ROOT/lib/systemd/system/wdtt.service" "$ROOT/run/systemd/system/wdtt.service"; do
-    ! wdtt_remove_present "$path" || wdtt_remove_error 'Обнаружена другая служба TARVIS. Удаление остановлено.'
+    ! wdtt_remove_present "$path" || wdtt_remove_error 'Обнаружена другая служба FWDTT. Удаление остановлено.'
 done
 if wdtt_remove_present "$CONFIG"; then
     [ -d "$CONFIG" ] && [ ! -L "$CONFIG" ] && [ "$(stat -c %u "$CONFIG")" = "$(id -u)" ] ||
@@ -254,7 +254,7 @@ case "$WDTT_UNINSTALL_MODE" in
     all)
         for flag in CONFIG_DIR ACCESS_DB WG_KEYS; do
             grep -Fqx "$flag=0" <<< "$final_probe" ||
-                wdtt_remove_error 'После удаления остались данные TARVIS.'
+                wdtt_remove_error 'После удаления остались данные FWDTT.'
         done
         result=removed;;
 esac

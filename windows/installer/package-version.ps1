@@ -1,4 +1,4 @@
-# Единственный источник версии/канала — метаданные приложения.
+﻿# Единственный источник версии/канала — метаданные приложения.
 function Get-FwdttPackageVersion {
     $path = Join-Path $PSScriptRoot '../Directory.Build.props'
     [xml]$props = Get-Content -LiteralPath $path -Raw -Encoding UTF8

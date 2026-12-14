@@ -56,10 +56,10 @@ internal sealed partial class MainWindow
         {
             serverNavigation.Visibility = owner ? Visibility.Visible : Visibility.Collapsed;
             if (!owner) serverNavigation.IsExpanded = false;
-            connectionsNavigation.Content = managedProfile ? "Мой профиль" : "Подключения";
-            Help(connectionsNavigation, managedProfile ? "Настройки подключения по выданной ссылке. Для включения VPN и следующего шага откройте «Подключение»." : "Настроить сохранённые подключения или добавить новое по ссылке, файлу либо вручную.");
-            destinations["Доступ и хеши"].Visibility = managedProfile ? Visibility.Visible : Visibility.Collapsed;
-            destinations["Диагностика сервера"].Visibility = owner ? Visibility.Visible : Visibility.Collapsed;
+            connectionsNavigation.Content = managedProfile ? "Мой профиль" : "Профили";
+            Help(connectionsNavigation, managedProfile ? "Настройки подключения по выданной ссылке. Для включения VPN и следующего шага откройте «Подключение»." : "Профили подключений: параметры, ВК-хеши и восстановление доступа.");
+            if (destinations.TryGetValue("Доступ и хеши", out var hashes)) hashes.Visibility = managedProfile ? Visibility.Visible : Visibility.Collapsed;
+            if (destinations.TryGetValue("Диагностика сервера", out var serverDiagnostics)) serverDiagnostics.Visibility = owner ? Visibility.Visible : Visibility.Collapsed;
             navigation.SelectedItem = destinations.GetValueOrDefault(currentSection);
         }
         finally { navigating = previous; }

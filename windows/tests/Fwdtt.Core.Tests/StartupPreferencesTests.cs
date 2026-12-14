@@ -70,7 +70,7 @@ public sealed class StartupPreferencesTests : IDisposable
         Store.Save(new() { Mode = StartupConnectionMode.Always, ProfileSlot = 1 });
         byte[] before = File.ReadAllBytes(FilePath);
         Assert.Throws<InvalidDataException>(() => Store.Save(new() { Mode = (StartupConnectionMode)42 }));
-        Assert.Throws<InvalidDataException>(() => Store.Save(new() { ProfileSlot = 3 }));
+        Assert.Throws<InvalidDataException>(() => Store.Save(new() { ProfileSlot = -1 }));
         Assert.Throws<InvalidDataException>(() => Store.Save(new() { Resume = new(0, "invalid", 1) }));
         Assert.Equal(before, File.ReadAllBytes(FilePath));
         File.WriteAllBytes(FilePath, new Protection().Protect("{\"Mode\":42}"u8.ToArray()));

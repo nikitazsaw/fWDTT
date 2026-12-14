@@ -37,6 +37,11 @@ public sealed class Profile
     public string CapabilityUrl { get; set; } = "";
     public string ContinuationKey { get; set; } = "";
     public string ContinuationUrl { get; set; } = "";
+    // Тип протокола туннеля: пусто/wdtt, csqtt, rovs, jorey, mrtt, tots.
+    // Отдельно от транспортного выбора udp/tcp в настройках запуска.
+    public string Protocol { get; set; } = "";
+    // Исходная ссылка импорта целиком; параметры запуска извлекаются из неё при каждом старте.
+    public string SourceLink { get; set; } = "";
     public long ContinuationExpires { get; set; }
     public bool? LastAllowConnect { get; set; }
     public long PendingRevision { get; set; }
@@ -79,11 +84,19 @@ public sealed class ProfileStore
     }
     public void Validate()
     {
-        if (StorageRevision < 0 || !Guid.TryParseExact(DeviceId, "D", out var id) || id == Guid.Empty || SelectedSlot is < 0 or > 2 || Profiles == null || Profiles.Count != 3 || Profiles.Any(p => p == null) ||
-            !Profiles.Select(p => p.Slot).SequenceEqual([0, 1, 2]) ||
+        if (StorageRevision < 0 || !Guid.TryParseExact(DeviceId, "D", out var id) || id == Guid.Empty || Profiles == null || Profiles.Count < 1 || SelectedSlot < 0 || SelectedSlot >= Profiles.Count || Profiles.Any(p => p == null) ||
+            !Profiles.Select(p => p.Slot).SequenceEqual(Enumerable.Range(0, Profiles.Count)) ||
+            Profiles.Any(p => !ValidProfileProtocol(p)) ||
             Profiles.Any(p => p.BrowserId != "" && (!Guid.TryParseExact(p.BrowserId, "D", out var browserId) || browserId == Guid.Empty)) ||
             Profiles.Any(p => p.VkTeams && p.VkAuthorized || p.TeamsProfileId.Length > 0 && (!Guid.TryParseExact(p.TeamsProfileId, "D", out var teamsId) || teamsId == Guid.Empty)) ||
             Profiles.Any(p => p.VkAccountId != "" && (!Guid.TryParseExact(p.VkAccountId, "D", out var accountId) || accountId == Guid.Empty))) throw new InvalidDataException("Profile store invalid");
+    }
+    private static bool ValidProfileProtocol(Profile profile)
+    {
+        var id = ProtocolLinks.NormalizeProtocolId(profile.Protocol);
+        if (id.Length == 0) return false;
+        if (id == ProtocolLinks.Wdtt) return true;
+        return ProtocolLinks.TryParse(profile.SourceLink, out var parsed, out _) && parsed != null && parsed.Protocol == id;
     }
     public override string ToString() => "ProfileStore [protected]";
 }
@@ -93,7 +106,22 @@ public static class StartValidation
     public static void Validate(StartRequest value, bool checkHashes = false)
     {
         var c = value.Connection;
-        if (value.Slot is < 0 or > 2 || !Guid.TryParseExact(value.DeviceId, "D", out var id) || id == Guid.Empty ||
+        var protocol = ProtocolLinks.NormalizeProtocolId(value.Protocol);
+        if (protocol.Length == 0) throw new ArgumentException("Invalid transport protocol");
+        if (protocol != ProtocolLinks.Wdtt)
+        {
+            if (value.Slot < 0 || !Guid.TryParseExact(value.DeviceId, "D", out var domainId) || domainId == Guid.Empty ||
+                value.ProxyPort is < 1024 or > 65535 || value.Workers is < 1 or > 162 || value.VkTeams || value.VkAuthorized || value.ManagedProfile ||
+                !ProtocolLinks.TryParse(value.SourceLink, out var parsedLink, out _) || parsedLink == null || parsedLink.Protocol != protocol)
+                throw new ArgumentException("Invalid protocol connection settings");
+            if (value.Mode is not ("vpn" or "auto" or "socks5" or "http")) throw new ArgumentException("Invalid connection mode");
+            if (value.Sni.Length > 253 || (value.Sni.Length > 0 && !Regex.IsMatch(value.Sni, "\\A[A-Za-z0-9.-]+\\z"))) throw new ArgumentException("Invalid SNI");
+            RuntimeSettings.Validate(value.Options, requireProxyAuthentication: value.Mode != "vpn" && !checkHashes);
+            RoutingRules.Validate(value.Routing);
+            TrustedNetworks.Validate(value.TrustedNetworks);
+            return;
+        }
+        if (value.Slot < 0 || !Guid.TryParseExact(value.DeviceId, "D", out var id) || id == Guid.Empty ||
             !ConnectionLink.ValidHost(c.Host) || c.DtlsPort is < 1 or > 65535 || c.WgPort is < 1 or > 65535 ||
             c.LocalPort is < 1 or > 65535 || value.ProxyPort is < 1024 or > 65535 ||
             c.Password.Length is < 1 or > 1024 || c.Password.Any(char.IsControl) || c.Password.Contains('|')) throw new ArgumentException("Invalid connection settings");

@@ -235,6 +235,11 @@ data class TunnelProfileSnapshot(
     val listenPort: Int,
     val sni: String,
     val protocol: String,
+    // Тип протокола туннеля (wdtt/csqutt/rovs/jorey/mrtt/tots). Отдельно от
+    // транспортного выбора udp/tcp в поле protocol выше.
+    val linkProtocol: String = "",
+    // Исходная ссылка импорта целиком; параметры извлекаются из неё при запуске.
+    val sourceLink: String = "",
     val vpnDnsSelectionId: String = VPN_DNS_PROFILE_ID,
     val vpnDnsCustomServers: List<String> = emptyList(),
     val vkCallsPreflight: Boolean,
@@ -777,6 +782,8 @@ class SettingsStore(context: Context) {
         private val VK_HASH_NEXT_SLOT = intPreferencesKey("vk_hash_next_slot")
         private val WORKERS_PER_HASH = intPreferencesKey("workers_per_hash")
         private val PROTOCOL = stringPreferencesKey("protocol")
+        private val LINK_PROTOCOL = stringPreferencesKey("link_protocol")
+        private val SOURCE_LINK = stringPreferencesKey("source_link")
         private val LISTEN_PORT = intPreferencesKey("listen_port")
         private val MANUAL_PORTS_ENABLED = booleanPreferencesKey("manual_ports_enabled")
         private val SERVER_DTLS_PORT = intPreferencesKey("server_dtls_port")
@@ -910,6 +917,8 @@ class SettingsStore(context: Context) {
 
         private val PROFILE_STRING_KEYS: List<Preferences.Key<String>> = listOf(
             TRANSPORT_EXPERIMENT,
+            LINK_PROTOCOL,
+            SOURCE_LINK,
             PROFILE_NAME,
             PEER,
             VK_HASHES,
@@ -2298,6 +2307,29 @@ class SettingsStore(context: Context) {
         }
     }
 
+    /**
+     * Сохраняет тип протокола туннеля и исходную ссылку импорта профиля.
+     * Пустой/неизвестный протокол нормализуется в wdtt, пустая ссылка — в "".
+     */
+    suspend fun saveProfileLinkProtocol(profile: Int, protocol: String, sourceLink: String) {
+        dataStore.edit { prefs ->
+            val index = profile.coerceIn(0, VPN_PROFILE_COUNT - 1)
+            val normalized = ProtocolLinks.normalizeProtocolId(protocol)
+            val protocolKey = getProfileKey(LINK_PROTOCOL, index)
+            val linkKey = getProfileKey(SOURCE_LINK, index)
+            if (normalized == ProtocolLinks.WDTT) {
+                prefs.remove(protocolKey)
+            } else {
+                prefs[protocolKey] = normalized
+            }
+            if (sourceLink.isBlank()) {
+                prefs.remove(linkKey)
+            } else {
+                prefs[linkKey] = sourceLink.trim()
+            }
+        }
+    }
+
     suspend fun saveRemoteCardDismissed(profile: Int, dismissed: Boolean) {
         dataStore.edit { prefs ->
             val key = getProfileKey(
@@ -2558,6 +2590,10 @@ class SettingsStore(context: Context) {
                 listenPort = prefs[getProfileKey(LISTEN_PORT, profile)] ?: 9000,
                 sni = prefs[getProfileKey(SNI, profile)].orEmpty(),
                 protocol = prefs[getProfileKey(PROTOCOL, profile)] ?: "udp",
+                linkProtocol = ProtocolLinks.normalizeProtocolId(
+                    prefs[getProfileKey(LINK_PROTOCOL, profile)].orEmpty()
+                ),
+                sourceLink = prefs[getProfileKey(SOURCE_LINK, profile)].orEmpty(),
                 vpnDnsSelectionId = normalizeVpnDnsSelectionId(
                     prefs[getProfileKey(VPN_DNS_SELECTION, profile)]
                 ),

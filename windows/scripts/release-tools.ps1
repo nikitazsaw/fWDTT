@@ -1,4 +1,4 @@
-Set-StrictMode -Version Latest
+﻿Set-StrictMode -Version Latest
 
 function Get-FwdttSignArguments([string]$Thumbprint, [uri]$Timestamp, [string]$Store) {
     if ($Thumbprint -notmatch '^[a-fA-F0-9]{40}$' -or $Timestamp.Scheme -ne 'https' -or -not $Timestamp.Host -or

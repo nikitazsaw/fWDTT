@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Fwdtt.Protocol;
 using Fwdtt.Core;
 
@@ -32,19 +33,10 @@ internal sealed partial class MainWindow
             Button("Продолжить настройку сервера", () => { NavigateTo("Мой сервер"); return Task.CompletedTask; }));
         body.Children.Add(serverContinue);
         body.Children.Add(ManagedNextStep());
-        connectButton = new Button { Content = "Подключить", MinWidth = 160, Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-        connectButton.Click += async (_, _) => await ToggleConnectionAsync();
-        var hero = new StackPanel { Spacing = 12 }; hero.Children.Add(dashboardState); hero.Children.Add(dashboardProfile);
-        hero.Children.Add(connectionExplanation);
-        var connectionActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        connectionActions.Children.Add(connectButton);
-        connectionActions.Children.Add(Button("Параметры подключения", () => { NavigateTo("Параметры профиля"); return Task.CompletedTask; }));
-        hero.Children.Add(connectionActions);
-        hero.Children.Add(dashboardHint);
-        connectionDetails = Button("Открыть журнал", () => { NavigateTo("Журнал"); return Task.CompletedTask; });
-        hero.Children.Add(connectionDetails);
-        captchaButton = Button("Открыть CAPTCHA", OpenCaptchaAsync); hero.Children.Add(captchaButton);
-        connectionHero = Card("", "", hero); body.Children.Add(connectionHero);
+        connectionHero = BuildDashboardHero();
+        body.Children.Add(connectionHero);
+        body.Children.Add(BuildDashboardStats());
+        body.Children.Add(BuildDashboardGraph());
         BuildProxySharingCard();
         BuildVpnSharingStatus();
         connectionSummary = Details("Режим и правила подключения", dashboardMode, dashboardNetwork, dashboardRoute,
@@ -82,6 +74,7 @@ internal sealed partial class MainWindow
             connectionPorts = Details("Порты сервера", TwoColumns(dtls, wg), local),
             Details("Транспорт и совместимость", stream, sni, TwoColumns(experiment, fingerprint), hashFallback, configFirst)));
         profileManagementCard = Details("Копирование и удаление",
+            ActionRow("Добавить профиль", "Создаст ещё один профиль; число профилей не ограничено.", "Добавить", AddProfileAsync),
             ActionRow("Копировать в другой профиль", "Содержимое выбранного назначения будет заменено после подтверждения.", "Копировать", CopyProfileAsync),
             ActionRow("Очистить текущий профиль", "Удалить параметры и локальный SSH-доступ после подтверждения.", "Очистить", ClearProfileAsync));
         body.Children.Add(profileManagementCard);
@@ -103,33 +96,99 @@ internal sealed partial class MainWindow
     }
     private void BuildSettingsPage()
     {
-        var theme = new ComboBox { Header = "Тема оформления", ItemsSource = new[] { "Как в Windows", "Светлая", "Тёмная" }, SelectedIndex = 0, MaxWidth = 280, HorizontalAlignment = HorizontalAlignment.Left };
-        var palette = new ComboBox { Header = "Палитра qWDTT", ItemsSource = new[] { "Indigo", "Espresso", "Forest" }, SelectedIndex = 0, MaxWidth = 280, HorizontalAlignment = HorizontalAlignment.Left };
-        theme.SelectedIndex = (int)((FrameworkElement)Content).RequestedTheme;
-        try
+        var theme = new ComboBox
         {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey("Software\\Fwdtt\\Appearance");
-            palette.SelectedIndex = key?.GetValue("Palette")?.ToString() switch { "espresso" => 1, "forest" => 2, _ => 0 };
-        }
-        catch { palette.SelectedIndex = 0; }
-        void ApplyAppearance()
+            Header = "Тема оформления", ItemsSource = new[] { "Как в Windows", "Светлая", "Тёмная" },
+            SelectedIndex = appearance.Theme, MinWidth = 240, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        var palette = new ComboBox
         {
-            var effectiveTheme = theme.SelectedIndex switch { 1 => ElementTheme.Light, 2 => ElementTheme.Dark, _ =>
-                Microsoft.UI.Xaml.Application.Current.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light };
+            Header = "Акцентный цвет", ItemsSource = new[] { "Фиолетовый", "Магента", "Изумрудный" },
+            SelectedIndex = appearance.Palette switch { QwdttTheme.Espresso => 1, QwdttTheme.Forest => 2, _ => 0 },
+            MinWidth = 240, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        var compact = new ToggleSwitch
+        {
+            Header = "Компактное меню", IsOn = appearance.CompactMenu,
+            OnContent = "Уже и плотнее", OffContent = "Просторное"
+        };
+        var animations = new ToggleSwitch
+        {
+            Header = "Анимации интерфейса", IsOn = appearance.Animations,
+            OnContent = "Включены", OffContent = "Без движения"
+        };
+        var effects = new ComboBox
+        {
+            Header = "Интенсивность эффектов", ItemsSource = new[] { "Минимальные", "Сбалансированные", "Максимальные" },
+            SelectedIndex = appearance.Effects switch { UiPreferences.Warm => 0, UiPreferences.Vivid => 2, _ => 1 },
+            MinWidth = 240, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        var stats = new ComboBox
+        {
+            Header = "Интервал обновления статистики", ItemsSource = new[] { "1 секунда", "2 секунды", "5 секунд" },
+            SelectedIndex = appearance.StatsSeconds switch { 1 => 0, 5 => 2, _ => 1 },
+            MinWidth = 240, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        var retention = new ComboBox
+        {
+            Header = "Хранить журнал", ItemsSource = new[] { "7 дней", "30 дней", "90 дней" },
+            SelectedIndex = appearance.LogRetentionDays switch { 7 => 0, 90 => 2, _ => 1 },
+            MinWidth = 240, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        var appearanceState = Paragraph("");
+        appearanceState.FontSize = 11;
+        appearanceState.Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"];
+
+        void ApplyAppearance(bool save = true)
+        {
+            var effectiveTheme = theme.SelectedIndex switch
+            {
+                1 => ElementTheme.Light,
+                2 => ElementTheme.Dark,
+                _ => Microsoft.UI.Xaml.Application.Current.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light
+            };
             var paletteId = palette.SelectedIndex switch { 1 => QwdttTheme.Espresso, 2 => QwdttTheme.Forest, _ => QwdttTheme.Indigo };
+            appearance = appearance with
+            {
+                Theme = theme.SelectedIndex,
+                Palette = paletteId,
+                CompactMenu = compact.IsOn,
+                Animations = animations.IsOn,
+                Effects = effects.SelectedIndex switch { 0 => UiPreferences.Warm, 2 => UiPreferences.Vivid, _ => UiPreferences.Balanced },
+                StatsSeconds = stats.SelectedIndex switch { 0 => 1, 2 => 5, _ => 2 },
+                LogRetentionDays = retention.SelectedIndex switch { 0 => 7, 2 => 90, _ => 30 }
+            };
             ((FrameworkElement)Content).RequestedTheme = effectiveTheme;
             QwdttTheme.Apply(effectiveTheme, paletteId);
-            try
-            {
-                using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey("Software\\Fwdtt\\Appearance");
-                key?.SetValue("Theme", theme.SelectedIndex);
-                key?.SetValue("Palette", paletteId);
-            }
-            catch { notice.Text = "Тема применена. Сохранить настройку оформления не удалось."; }
+            RebuildEffectsLayer();
+            ApplyUiPreferences();
+            AppLogStore.Instance.SetRetention(appearance.LogRetentionDays);
+            if (save) appearance.Save();
+            appearanceState.Text = save
+                ? "Изменения применены и сохранены для этого пользователя."
+                : "Изменения применены.";
+            if (save && currentSection == "Логи") RequestLogsRefresh();
         }
+
         theme.SelectionChanged += (_, _) => ApplyAppearance();
         palette.SelectionChanged += (_, _) => ApplyAppearance();
-        AddCard("Оформление", "Точная система тем qWDTT: палитра, карточки и цвета применяются ко всем разделам.", theme, palette);
+        compact.Toggled += (_, _) => ApplyAppearance();
+        animations.Toggled += (_, _) => ApplyAppearance();
+        effects.SelectionChanged += (_, _) => ApplyAppearance();
+        stats.SelectionChanged += (_, _) => ApplyAppearance();
+        retention.SelectionChanged += (_, _) => ApplyAppearance();
+
+        AddCard("Внешний вид",
+            "Единая система оформления FWDTT. Тема, акцент, плотность меню и эффекты применяются ко всем разделам без перезапуска.",
+            TwoColumns(theme, palette), TwoColumns(compact, animations), TwoColumns(effects, stats), appearanceState);
+        AddCard("Журналирование",
+            "Записи хранятся локально в формате JSON Lines, ротируются и не содержат паролей, ключей или VK-хешей. Старые записи удаляются автоматически.",
+            TwoColumns(retention, new StackPanel
+            {
+                Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Bottom,
+                Children = { Button("Открыть папку логов", () => { OpenLogFolder(); return Task.CompletedTask; }), Button("Очистить логи", ClearLogsAsync) }
+            }),
+            Paragraph("Уровни: INFO, SUCCESS, WARNING, ERROR, DEBUG. Категории: VPN, CONNECTION, NETWORK, DNS, PROFILE, IMPORT / EXPORT, APPLICATION, SYSTEM, SECURITY."));
         AddCard("Автозапуск", "", StartupControl());
         AddCard("Сохранённые настройки подключений", "Загрузите последние настройки с этого компьютера, если они изменились вне текущего окна.",
             Paragraph("Несохранённые изменения будут заменены после подтверждения."),
@@ -141,11 +200,37 @@ internal sealed partial class MainWindow
             Details("Другие действия",
                 ActionRow("Страница релизов", "Открыть опубликованные версии в браузере.", "Открыть", OpenReleasesPageAsync),
                 ActionRow("Скачанное обновление", "Удалить пакет для повторного скачивания; профили сохраняются.", "Удалить пакет", DiscardUpdateAsync)));
-        applicationInformationCard = Card("О приложении", "FWDTT для Windows", Paragraph("Автор: nikita0508"), Paragraph($"Версия {ApplicationVersion} · {ApplicationReleaseDate}"),
-            Paragraph("Целевые системы: Windows 10 (1809 и новее) и Windows 11, x64."),
-            new InfoBar { IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational,
-                Title = "Совместимость сервера", Message = "Установленный Linux-сервер продолжает поддерживать совместимые профили и обновляется через разделы управления сервера." });
+        applicationInformationCard = Card("О приложении", "FWDTT для Windows",
+            Paragraph($"Версия {ApplicationVersion} · {ApplicationReleaseDate}"),
+            Paragraph("Windows 10 (1809 и новее) и Windows 11 · x64. Тема, статистика и журнал работают локально."),
+            new InfoBar
+            {
+                IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational,
+                Title = "Конфиденциальность", Message = "Журнал не содержит секретов и хранится только на этом компьютере. VPN-трафик не журналируется."
+            });
         body.Children.Add(applicationInformationCard);
+    }
+
+    private void OpenLogFolder()
+    {
+        try
+        {
+            Directory.CreateDirectory(AppLogStore.Instance.Directory);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{AppLogStore.Instance.Directory}\"")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch { notice.Text = "Не удалось открыть папку логов."; }
+    }
+
+    private void RebuildEffectsLayer()
+    {
+        if (Content is not Grid root || effectsLayer == null) return;
+        root.Children.Remove(effectsLayer);
+        effectsLayer = BuildEffectsLayer();
+        Grid.SetRowSpan(effectsLayer, 2);
+        root.Children.Insert(0, effectsLayer);
     }
     private void BuildBackupsPage()
     {
@@ -195,16 +280,25 @@ internal sealed partial class MainWindow
         hashCheckHint.Text = !uiServiceAvailable ? "Для проверки нужна работающая служба подключения." : !hasHashes ? "Сначала добавьте VK-хеши в этот профиль." : HashCheckPresentation.Availability(snapshot);
         RenderHashCheckResults();
         probeHint.Text = !uiServiceAvailable ? "Для проверки нужна работающая служба подключения. Диагностический отчёт можно сохранить ниже." : !ready ? "Сначала подключите VPN или прокси и дождитесь готовности. Затем здесь можно проверить интернет. Отчёт можно сохранить и без подключения." :
-            $"Проверяется действующее подключение{(snapshot?.Slot is >= 0 and < 3 ? ": «" + profiles.Profiles[snapshot.Slot.Value].DisplayName + "»" : "")}. Несохранённые правки в форме на эту проверку не влияют.";
+            $"Проверяется действующее подключение{(snapshot?.Slot is >= 0 && snapshot.Slot < profiles.Profiles.Count ? ": «" + profiles.Profiles[snapshot.Slot.Value].DisplayName + "»" : "")}. Несохранённые правки в форме на эту проверку не влияют.";
         dashboardState.Text = !uiServiceAvailable ? LocalServiceAccess.Title(serviceAccessCode) : status.Text;
         dashboardState.Visibility = compactSharing ? Visibility.Collapsed : Visibility.Visible;
         int? activeSlot = snapshot?.Slot;
-        dashboardProfile.Text = uiServiceAvailable && activeSlot is >= 0 and < 3 && ConnectionPresentation.CanStopRuntime(snapshot)
-            ? $"Активный профиль: {profiles.Profiles[activeSlot.Value].DisplayName}" : $"Выбран профиль: {p.DisplayName}";
+        bool runtimeReady = uiServiceAvailable && snapshot?.State is "vpn_ready" or "proxy_ready";
+        dashboardProfile.Text = uiServiceAvailable && activeSlot is >= 0 && activeSlot < profiles.Profiles.Count && ConnectionPresentation.CanStopRuntime(snapshot)
+            ? $"Активный профиль · {profiles.Profiles[activeSlot.Value].DisplayName}" : $"Профиль · {p.DisplayName}";
+        dashboardServer.Text = p.Managed ? p.Connection.Host.Length > 0 ? "Сервисное подключение · " + p.Connection.Host : "Сервисное подключение" :
+            p.Connection.Host.Length > 0 ? $"{p.Connection.Host} · {(p.Mode == "vpn" ? "системный VPN" : "локальный прокси")}" : "Адрес сервера не задан";
+        dashboardDot.Fill = Palette(runtimeReady ? "QwdttSuccessBrush" : uiServiceAvailable ? "QwdttTextSecondaryBrush" : "QwdttErrorBrush");
+        dashboardBadgeText.Text = runtimeReady ? "ЗАЩИЩЕНО" : connectionRequestInFlight ? "ПОДКЛЮЧЕНИЕ" : "НЕ ПОДКЛЮЧЕНО";
+        dashboardBadge.Background = Palette(runtimeReady ? "QwdttSuccessSoftBrush" : connectionRequestInFlight ? "QwdttWarningSoftBrush" : "QwdttAppSurfaceVariantBrush");
+        dashboardBadgeText.Foreground = Palette(runtimeReady ? "QwdttSuccessBrush" : connectionRequestInFlight ? "QwdttWarningBrush" : "QwdttTextSecondaryBrush");
+        dashboardBadge.Visibility = Visibility.Visible;
         dashboardMode.Text = p.Mode == "vpn" ? "Системный VPN" : $"Локальный прокси · {p.Mode}";
         dashboardNetwork.Text = ready ? $"Подключение активно · {(snapshot!.InterfaceType == "Wireless80211" ? "Wi-Fi" : snapshot.InterfaceType == "Ethernet" ? "проводная сеть" : "сеть не определена")}" : "";
         dashboardNetwork.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
         dashboardRoute.Text = p.Mode != "vpn" ? "Локальный прокси не меняет маршруты Windows." : RoutingPresentation.Description(RoutingPresentation.Code(p.Routing));
+        UpdateDashboardClock();
         bool active = ConnectionPresentation.CanStopRuntime(snapshot);
         bool sameSlot = activeSlot == profiles.SelectedSlot;
         bool empty = !ConnectionPresentation.HasConnection(p);

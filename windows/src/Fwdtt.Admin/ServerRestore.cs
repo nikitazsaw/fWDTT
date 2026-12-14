@@ -173,7 +173,7 @@ public sealed class ServerRestore(IDeployTransport transport, AdminClient admin)
     public static void SaveAccess(IProfileVault vault, int slot, ServerAccess previous, ServerRestoreResult result)
     {
         var latest = vault.Load();
-        if (slot is < 0 or > 2 || latest.Profiles[slot].Managed || latest.Profiles[slot].Server is not { } current || Identity(current) != Identity(previous))
+        if (slot < 0 || slot >= latest.Profiles.Count || latest.Profiles[slot].Managed || latest.Profiles[slot].Server is not { } current || Identity(current) != Identity(previous))
             throw new ProfileEditException("Сервер восстановлен, но локальный SSH-профиль изменился. Сохраните доступ с главным паролем из копии; другие локальные профили не менялись.");
         latest.Profiles[slot].Server = result.Access;
         try { vault.Save(latest); }

@@ -4,6 +4,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag release, for example windows-v22.0.0"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -25,7 +30,7 @@ jobs:
 
       - name: Build Windows payload
         shell: pwsh
-        run: ./windows/scripts/build.ps1 -IncludeApp -ReleaseMode unsigned-stable
+        run: ./windows/scripts/build.ps1 -IncludeApp
 
       - name: Build MSI
         shell: pwsh
@@ -63,6 +68,14 @@ jobs:
             changelog = @("Новая версия FWDTT")
           } | ConvertTo-Json -Depth 4
           [IO.File]::WriteAllText("windows/artifacts/fwdtt-update.json", $manifest, [Text.UTF8Encoding]::new($false))
-          if ($env:GITHUB_EVENT_NAME -eq "release") {
-            gh release upload $env:GITHUB_REF_NAME $setup.FullName $zip "windows/artifacts/fwdtt-update.json" --clobber
+          $tag = if ($env:GITHUB_EVENT_NAME -eq "release") {
+            "${{ github.event.release.tag_name }}"
+          } else {
+            "${{ inputs.tag }}"
           }
+          if (-not $tag) { throw "Release tag is required" }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --title "FWDTT $version" --notes "Windows release $version"
+          }
+          gh release upload $tag --repo $env:GITHUB_REPOSITORY $setup.FullName $zip "windows/artifacts/fwdtt-update.json" --clobber

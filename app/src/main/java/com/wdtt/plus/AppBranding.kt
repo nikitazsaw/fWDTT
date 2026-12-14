@@ -3,10 +3,9 @@ package com.wdtt.plus
 /** Display names are independent of the installed package and the server protocol. */
 internal object AppBranding {
     const val NAME = "FWDTT"
-    const val PREVIOUS_NAME = "WDTT Plus"
     const val DEFAULT_PROXY_USERNAME = "fwdtt"
     const val COMPATIBILITY_MESSAGE =
-        "Совместимость с WDTT Plus сохранена: прежние профили, ссылки и серверы работают. " +
+        "Прежние профили, ссылки и серверы продолжают работать. " +
             "Устанавливать, обновлять и обслуживать сервер можно привычным способом."
 
     // Rewrite human-readable branding only. Links, wire identifiers and action

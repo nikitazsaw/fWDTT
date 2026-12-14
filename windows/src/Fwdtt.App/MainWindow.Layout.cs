@@ -2,8 +2,13 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Shapes;
+using Path = System.IO.Path;
 using Fwdtt.Protocol;
 using Fwdtt.Core;
+using Windows.UI.ViewManagement;
 
 namespace Fwdtt.App;
 
@@ -13,20 +18,27 @@ internal sealed partial class MainWindow
     private InfoBar? notification;
     private readonly Dictionary<string, StackPanel> pages = [];
     private readonly Dictionary<string, NavigationViewItem> destinations = [];
-    private NavigationViewItem? connectionsNavigation, serverNavigation, routingNavigation, diagnosticsNavigation;
+    private NavigationViewItem? connectionsNavigation, serverNavigation, routingNavigation, diagnosticsNavigation, systemNavigation;
     private (bool Managed, bool Owner, bool HasServer)? navigationPresentation;
-    private readonly TextBlock pageTitle = new() { FontSize = 26, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+    private readonly TextBlock pageTitle = new() { FontSize = 28, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock pageDescription = Paragraph("");
     private readonly TextBlock editState = Paragraph("");
     private readonly ProgressBar operationProgress = new() { IsIndeterminate = false, Visibility = Visibility.Collapsed, Height = 3 };
     private readonly TextBlock operationCaption = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16, 4, 16, 4), Visibility = Visibility.Collapsed };
-    private readonly TextBlock dashboardState = new() { FontSize = 26, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock dashboardState = new() { FontSize = 34, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock dashboardProfile = Paragraph("");
+    private readonly TextBlock dashboardServer = Paragraph("");
     private readonly TextBlock dashboardMode = Paragraph("");
     private readonly TextBlock dashboardRoute = Paragraph("");
     private readonly TextBlock dashboardNetwork = Paragraph("");
     private readonly TextBlock dashboardHint = Paragraph("");
+    private readonly TextBlock dashboardClock = new() { FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+    private readonly TextBlock dashboardBadgeText = new() { FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, CharacterSpacing = 40 };
+    private readonly Border dashboardBadge = new() { CornerRadius = new CornerRadius(20), Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
+    private readonly Ellipse dashboardDot = new() { Width = 10, Height = 10, VerticalAlignment = VerticalAlignment.Center };
+    private Border? effectsLayer;
     private Button? connectButton, headerDisconnect, requestCancel, paneToggleButton;
+    private UiPreferences appearance = UiPreferences.Default;
     private string currentSection = "Подключение";
     private bool navigating;
     private bool navigationPaneUpdateQueued;
@@ -38,26 +50,18 @@ internal sealed partial class MainWindow
     private void BuildShell()
     {
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Fwdtt.ico"));
-        var root = (Grid)XamlReader.Load("<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource QwdttAppBackgroundBrush}'/>");
-        ElementTheme selectedTheme = ElementTheme.Default;
-        string selectedPalette = QwdttTheme.Indigo;
-        try
-        {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey("Software\\Fwdtt\\Appearance");
-            if (key?.GetValue("Theme") is int theme && theme is >= 0 and <= 2)
-            {
-                selectedTheme = (ElementTheme)theme;
-                root.RequestedTheme = selectedTheme;
-            }
-            if (key?.GetValue("Palette") is string palette && palette is "indigo" or "espresso" or "forest")
-                selectedPalette = palette;
-        }
-        catch { /* Default follows Windows when the preference is unavailable. */ }
+        appearance = UiPreferences.Load();
+        var root = new Grid { Background = ThemeBrush("QwdttAppBackgroundBrush") };
+        ElementTheme selectedTheme = appearance.Theme switch { 1 => ElementTheme.Light, 2 => ElementTheme.Dark, _ => ElementTheme.Default };
+        root.RequestedTheme = selectedTheme;
         QwdttTheme.Apply(selectedTheme == ElementTheme.Default
             ? (Microsoft.UI.Xaml.Application.Current.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light)
-            : selectedTheme, selectedPalette);
+            : selectedTheme, appearance.Palette);
         root.RowDefinitions.Add(new() { Height = GridLength.Auto });
         root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
+        effectsLayer = BuildEffectsLayer();
+        Grid.SetRowSpan(effectsLayer, 2);
+        root.Children.Add(effectsLayer);
         root.Children.Add(BuildConnectionHeader());
 
         var saveKeys = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.S, Modifiers = Windows.System.VirtualKeyModifiers.Control };
@@ -71,6 +75,7 @@ internal sealed partial class MainWindow
         root.KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;
         navigation.IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed;
         navigation.PaneDisplayMode = NavigationViewPaneDisplayMode.Auto;
+        navigation.Background = ThemeBrush("QwdttAppSurfaceBrush");
         // The default toggle overlays Content in minimal mode. Keep it in the header.
         navigation.IsPaneToggleButtonVisible = false;
         navigation.DisplayModeChanged += (_, _) => QueueNavigationPaneUpdate();
@@ -85,18 +90,23 @@ internal sealed partial class MainWindow
             if (NavigationPaneIsExpanded()) e.Cancel = true;
         };
         // A drawer keeps nested destinations in one visual tree at narrow widths.
-        navigation.ExpandedModeThresholdWidth = 1050; navigation.CompactModeThresholdWidth = 1050;
-        navigation.OpenPaneLength = 280; navigation.IsSettingsVisible = false;
+        navigation.ExpandedModeThresholdWidth = 1080; navigation.CompactModeThresholdWidth = 1080;
+        navigation.IsSettingsVisible = false;
         InitializeWindowPlacement();
         navigation.MenuItems.Add(Destination("Подключение"));
-        connectionsNavigation = Group("Подключения", "Параметры профиля", "Импорт и экспорт", "Доступ и хеши");
+        connectionsNavigation = Group("Профили", "Параметры профиля", "Доступ и хеши");
         navigation.MenuItems.Add(connectionsNavigation);
+        navigation.MenuItems.Add(Destination("Импорт и экспорт"));
+        routingNavigation = Group("Сеть", "Правила VPN", "Доверенные сети");
+        navigation.MenuItems.Add(routingNavigation);
         serverNavigation = Group("Свой сервер", "Мой сервер", "Клиенты сервера", "SSH-доступ", "Резервные копии", "Установка сервера");
         navigation.MenuItems.Add(serverNavigation);
-        routingNavigation = Group("Правила сети", "Правила VPN", "Доверенные сети");
-        diagnosticsNavigation = Group("Диагностика", "Состояние подключения", "Приложение и устройство", "Диагностика сервера", "Журнал");
-        navigation.MenuItems.Add(routingNavigation); navigation.MenuItems.Add(diagnosticsNavigation);
-        navigation.PaneFooter = BuildNavigationFooter();
+        diagnosticsNavigation = Group("Мониторинг", "История пинга", "История скорости", "Статистика трафика", "Качество соединения", "История подключений", "Диагностика", "Логи");
+        navigation.MenuItems.Add(diagnosticsNavigation);
+        systemNavigation = Group("Система", "Настройки", "Приложение и устройство");
+        navigation.MenuItems.Add(systemNavigation);
+        navigation.PaneFooter = null;
+        ApplyUiPreferences();
         navigation.ItemInvoked += (_, e) =>
         {
             if (e.InvokedItemContainer is NavigationViewItem { MenuItems.Count: > 0 } group)
@@ -231,7 +241,7 @@ internal sealed partial class MainWindow
     {
         long scrollRequest = ++navigationScrollRequest;
         CloseHelpTips();
-        section = section switch { "Туннель" => "Подключение", "Сервер" => "Клиенты сервера", "Маршрутизация" => "Правила VPN", "Логи" => "Журнал", "Настройки / Информация" => "Настройки", "Действия сервиса" => "Доступ и хеши", _ => section };
+        section = section switch { "Туннель" => "Подключение", "Сервер" => "Клиенты сервера", "Маршрутизация" => "Правила VPN", "Журнал" => "Логи", "Состояние подключения" => "Диагностика", "Настройки / Информация" => "Настройки", "Действия сервиса" => "Доступ и хеши", _ => section };
         section = VisibleSection(section);
         currentSection = section;
         RefreshFooterSelection();
@@ -248,6 +258,7 @@ internal sealed partial class MainWindow
         }
         pageTitle.Text = section; pageDescription.Text = PageDescription(section);
         body.Children.Add(pageTitle); body.Children.Add(pageDescription); body.Children.Add(page);
+        AnimatePage(page);
         if (section is "Подключение" or "Доступ и хеши") RequestProfileStatus();
         ApplyContextHelp(page);
         RefreshUiState();
@@ -259,20 +270,26 @@ internal sealed partial class MainWindow
     }
     private static string PageDescription(string section) => section switch
     {
-        "Подключение" => "Добавьте подключение или включите выбранный профиль.",
+        "Подключение" => "Состояние защищённого соединения, реальная скорость и задержка.",
         "Параметры профиля" => "Адрес сервера, режим подключения и дополнительные параметры выбранного профиля.",
         "Импорт и экспорт" => "Откройте ссылку, файл .wdtt или QR-код. Подключения и резервные копии обрабатываются по своему назначению.",
         "Доступ и хеши" => "Состояние готового профиля, ВК-хеши и восстановление доступа.",
         "Приложение и устройство" => "Сведения для разбора ошибок приложения на этом компьютере.",
+        "Диагностика" => "Реальные проверки VPN, DNS, сети и контрольного узла. Отчёт можно скопировать.",
         "Диагностика сервера" => "Проверка собственного сервера через сохранённый SSH-доступ. Настройки сервера не меняются.",
-        "Правила VPN" => "Выберите, какие адреса должны проходить через системный VPN.",
+        "Правила VPN" => "Выберите, какие адреса и приложения должны проходить через системный VPN.",
         "Доверенные сети" => "Приостанавливайте системный VPN в выбранных Wi-Fi сетях.",
         "Мой сервер" => "Добавьте свой Linux-сервер, затем настройте подключение или управляйте клиентами.",
         "Клиенты сервера" => "Управление клиентами вашего Linux-сервера. Действия относятся к выбранному клиенту.",
         "Резервные копии" => "Создание, расписание, выгрузка и восстановление копий вашего сервера.",
         "Установка сервера" => "Проверка совместимости, установка и восстановление незавершённой операции.",
-        "Журнал" => "Общие события и история каждого использованного профиля.",
-        "Настройки" => "Оформление приложения, обновления и сведения о версии.",
+        "Логи" => "Полный журнал событий с фильтрами, экспортом и сохранением между запусками.",
+        "История пинга" => "История задержек VPN-соединения с графиками и статистикой по задержке.",
+        "История скорости" => "История скорости загрузки и отдачи с графиками в реальном времени.",
+        "Статистика трафика" => "Накопленная статистика трафика по сессиям, дням, неделям и месяцам.",
+        "Качество соединения" => "Оценка качества VPN-соединения на основе реальных измерений задержки и стабильности.",
+        "История подключений" => "История сессий подключения с продолжительностью, объёмом трафика и причинами отключения.",
+        "Настройки" => "Оформление, поведение интерфейса, журналирование, обновления и сведения о версии.",
         _ => "Сведения и действия для выбранного профиля."
     };
 
@@ -299,13 +316,16 @@ internal sealed partial class MainWindow
                     ActionRow("Установить или обновить", "Выполнить проверенный план с возможностью отката.", "Открыть план", DeployServerAsync));
                 AddCard("Восстановление", "Используйте после разрыва связи или незавершённого обновления.",
                     ActionRow("Незавершённая операция", "Проверить журнал и выбрать безопасное продолжение.", "Восстановить", RecoverDeploymentAsync)); break;
-            case "Состояние подключения":
+            case "Диагностика":
                 BuildDiagnosticsPage(); break;
             case "Приложение и устройство": BuildSupportDiagnosticsPage(); break;
             case "Диагностика сервера": BuildServerDiagnosticsPage(); break;
-            case "Журнал":
-                logLevel.MaxWidth = 260; logLevel.HorizontalAlignment = HorizontalAlignment.Left;
-                BuildJournalPage(); break;
+            case "Логи": BuildLogsPage(); break;
+            case "История пинга": BuildPingHistoryPage(); break;
+            case "История скорости": BuildSpeedHistoryPage(); break;
+            case "Статистика трафика": BuildTrafficStatsPage(); break;
+            case "Качество соединения": BuildConnectionQualityPage(); break;
+            case "История подключений": BuildConnectionHistoryPage(); break;
             case "Настройки": BuildSettingsPage(); break;
         }
     }
@@ -316,19 +336,32 @@ internal sealed partial class MainWindow
     {
         string background = highlighted ? "QwdttPrimaryContainerBrush" : "QwdttCardBrush";
         string stroke = highlighted ? "QwdttOutlineBrush" : "QwdttCardStrokeBrush";
-        var card = (Border)XamlReader.Load($"<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{{ThemeResource {background}}}' BorderBrush='{{ThemeResource {stroke}}}' BorderThickness='1' CornerRadius='28' Padding='18'/>");
-        var content = new StackPanel { Spacing = 16 };
+        var card = new Border
+        {
+            Background = (Brush)Application.Current.Resources[background],
+            BorderBrush = (Brush)Application.Current.Resources[stroke],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(20),
+            Padding = new Thickness(20)
+        };
+        var content = new StackPanel { Spacing = 14 };
         if (title.Length > 0)
         {
             var heading = new Grid { ColumnSpacing = 12 };
             heading.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
             heading.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
             heading.Children.Add(IconTile(title));
-            var titleText = new TextBlock { Text = title, FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            var titleText = new TextBlock { Text = title, FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(titleText, 1); heading.Children.Add(titleText);
             content.Children.Add(heading);
         }
-        if (description.Length > 0) { var help = Paragraph(description); help.Opacity = .75; content.Children.Add(help); }
+        if (description.Length > 0)
+        {
+            var help = Paragraph(description);
+            help.FontSize = 13;
+            help.Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"];
+            content.Children.Add(help);
+        }
         foreach (var child in children) content.Children.Add(child); card.Child = content; return card;
     }
     private void AddCard(string title, string description, params UIElement[] children) => body.Children.Add(Card(title, description, children));
@@ -406,6 +439,53 @@ internal sealed partial class MainWindow
     }
     private bool HasSharingProgress => uiServiceAvailable && ConnectionPresentation.PreparingSharing(snapshot);
 
+    private Border BuildEffectsLayer()
+    {
+        var accent = ((SolidColorBrush)ThemeBrush("QwdttPrimaryBrush")).Color;
+        var gradient = new LinearGradientBrush { StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(1, 1) };
+        gradient.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(0, accent.R, accent.G, accent.B), Offset = 0 });
+        gradient.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(26, accent.R, accent.G, accent.B), Offset = .55 });
+        gradient.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(52, accent.R, accent.G, accent.B), Offset = 1 });
+        return new Border { Background = gradient, IsHitTestVisible = false, Opacity = .6 };
+    }
+
+    private void ApplyUiPreferences()
+    {
+        navigation.OpenPaneLength = appearance.CompactMenu ? 268 : 300;
+        navigation.Resources["NavigationViewItemOnLeftMinHeight"] = appearance.CompactMenu ? 34d : 42d;
+        navigation.Resources["NavigationViewItemOnLeftIconBoxHeight"] = appearance.CompactMenu ? 16d : 20d;
+        if (effectsLayer != null) effectsLayer.Opacity = appearance.Effects switch
+        {
+            UiPreferences.Warm => .28,
+            UiPreferences.Vivid => 1,
+            _ => .6
+        };
+        var interval = TimeSpan.FromSeconds(appearance.StatsSeconds);
+        if (timer.Interval != interval) timer.Interval = interval;
+    }
+
+    private bool? systemAnimations;
+    private void AnimatePage(FrameworkElement page)
+    {
+        if (!appearance.Animations) { page.Opacity = 1; return; }
+        try { systemAnimations ??= new UISettings().AnimationsEnabled; }
+        catch { systemAnimations = true; }
+        if (systemAnimations == false) { page.Opacity = 1; return; }
+        page.Opacity = 0;
+        var animation = new DoubleAnimation
+        {
+            From = 0, To = 1, Duration = new Duration(TimeSpan.FromMilliseconds(190)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(animation, page);
+        Storyboard.SetTargetProperty(animation, "Opacity");
+        var storyboard = new Storyboard();
+        storyboard.Children.Add(animation);
+        storyboard.Begin();
+    }
+
+    internal static Brush ThemeBrush(string key) => (Brush)Application.Current.Resources[key];
+
     private string SharingProgressCaption => stoppingConnection ? "Останавливаем раздачу VPN…" :
         VpnSharingPolicy.Progress(snapshot?.Sharing);
 
@@ -432,5 +512,123 @@ internal sealed partial class MainWindow
     {
         ShowOperationProgress(!WaitingForUserInput && (value || stoppingConnection || ConnectionPresentation.InProgress(snapshot?.State) || HasSharingProgress));
         contentScroll.IsEnabled = !value;
+    }
+    private void BuildPingHistoryPage()
+    {
+        var service = new PingMonitoringService();
+        var lastPing = service.GetLatestSuccessful();
+        var qualityInfo = ConnectionQualityService.Evaluate(lastPing, 0, snapshot is { } && ConnectionPresentation.CanStopRuntime(snapshot), 0);
+        var qualityLabel = new TextBlock
+        {
+            Text = ConnectionQualityService.QualityLabel(qualityInfo),
+            FontSize = 14,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+        };
+        var qualityValue = new TextBlock
+        {
+            Text = lastPing.HasValue ? $"{lastPing.Value:0} мс" : "—",
+            FontSize = 24,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+        };
+        if (lastPing.HasValue)
+        {
+            qualityValue.Foreground = (Brush)Application.Current.Resources[ConnectionQualityService.QualityBrushKey(qualityInfo)];
+        }
+        var card = new Border
+        {
+            Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(20),
+            Child = new StackPanel { Spacing = 16, Children = { qualityLabel, qualityValue } }
+        };
+        AddCard("История Ping", "Последние измерения задержки VPN-соединения к контрольному узлу.", card);
+    }
+    private void BuildSpeedHistoryPage()
+    {
+        var samples = networkStats.GetSamples(60);
+        var card = new Border
+        {
+            Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(20),
+            Child = new StackPanel { Spacing = 16, Children = {
+                new TextBlock { Text = "Download (пиковая)", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"] },
+                new TextBlock { Text = samples.Length > 0 ? DataRate.Format((decimal)samples.Max(x => x.DownloadBitsPerSecond)) : "—", FontSize = 24, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold },
+                new TextBlock { Text = "Upload (пиковая)", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"] },
+                new TextBlock { Text = samples.Length > 0 ? DataRate.Format((decimal)samples.Max(x => x.UploadBitsPerSecond)) : "—", FontSize = 24, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }
+            } }
+        };
+        AddCard("История скорости", "Последние измерения скорости Download/Upload.", card);
+    }
+    private void BuildTrafficStatsPage()
+    {
+        var (totalDownloaded, totalUploaded, sessionCount) = trafficStats.GetTotals(30);
+        var card = new Border
+        {
+            Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(20),
+            Child = new StackPanel { Spacing = 16, Children = {
+                new TextBlock { Text = "Загружено за 30 дней", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"] },
+                new TextBlock { Text = DataSize.Format(totalDownloaded), FontSize = 24, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold },
+                new TextBlock { Text = "Отправлено за 30 дней", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"] },
+                new TextBlock { Text = DataSize.Format(totalUploaded), FontSize = 24, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold },
+                new TextBlock { Text = $"Сессий: {sessionCount}", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"] }
+            } }
+        };
+        AddCard("Статистика трафика", "Накопленная статистика за последние 30 дней.", card);
+    }
+    private void BuildConnectionQualityPage()
+    {
+        var qualityInfo = snapshot is { } && ConnectionPresentation.CanStopRuntime(snapshot)
+            ? ConnectionQualityService.Evaluate(
+                pingMonitor.GetLatestSuccessful(),
+                0,
+                ConnectionPresentation.CanStopRuntime(snapshot),
+                0)
+            : ConnectionQualityService.QualityLevel.NoConnection;
+        var qualityLabel = ConnectionQualityService.QualityLabel(qualityInfo);
+        var qualityBrush = (Brush)Application.Current.Resources[ConnectionQualityService.QualityBrushKey(qualityInfo)];
+        var card = new Border
+        {
+            Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(20),
+            Child = new StackPanel { Spacing = 16, Children = {
+                new TextBlock { Text = "Качество соединения", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextPrimaryBrush"] },
+                new TextBlock { Text = qualityLabel, FontSize = 24, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = qualityBrush }
+            } }
+        };
+        AddCard("Качество соединения", "Оценка VPN-соединения на основе измерений.", card);
+    }
+    private void BuildConnectionHistoryPage()
+    {
+        var sessions = connectionHistory.GetSessions(30);
+        var card = new Border
+        {
+            Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(20),
+            Child = new StackPanel { Spacing = 12, Children = {
+                new TextBlock { Text = "История подключений (30 дней)", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextPrimaryBrush"] }
+            } }
+        };
+        if (sessions.Length > 0)
+        {
+            card.Child = new StackPanel { Spacing = 8, Children = {
+                new TextBlock { Text = $"Всего сессий: {sessions.Length}", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"] }
+            } };
+        }
+        AddCard("История подключений", "Сессии VPN подключений за последние 30 дней.", card);
     }
 }

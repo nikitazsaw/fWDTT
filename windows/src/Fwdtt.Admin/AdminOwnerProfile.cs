@@ -48,7 +48,7 @@ public sealed class AdminOwnerProfile
     public ProfileStore PrepareLocal(ProfileStore current, int slot, string host, int workers, string hashSet)
     {
         current.Validate(); ValidateLocalOptions(host, workers, hashSet);
-        if (slot is < 0 or > 2 || current.Profiles[slot].Managed)
+        if (slot < 0 || slot >= current.Profiles.Count || current.Profiles[slot].Managed)
             throw new ProfileEditException("Профиль владельца можно применить только к обычному профилю.");
         var profile = ProfileEdits.Clone(current).Profiles[slot];
         var access = profile.Server ?? throw new ProfileEditException("Сначала сохраните SSH-доступ для этого профиля.");

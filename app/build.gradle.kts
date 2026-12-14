@@ -230,6 +230,50 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 val goClientDir = rootProject.layout.projectDirectory.dir("go_client")
 val jniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
 val serverAssetFile = layout.projectDirectory.file("src/main/assets/server")
+val protocolCoresRoot = rootProject.layout.projectDirectory.dir("protocol_cores")
+val protocolCoreAbiDirs = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+val protocolCoreLayoutFile = protocolCoresRoot.file("layout.json").asFile
+val protocolCoreLibraries = mutableMapOf<String, MutableSet<String>>()
+tasks.register("syncProtocolCoreLibraries") {
+    group = "build"
+    description = "Verifies protocol_cores/layout.json libraries exist for every ABI used by the tunnel service."
+    val layoutFile = protocolCoreLayoutFile
+    val abiDirs = protocolCoreAbiDirs
+    inputs.files(provider { if (layoutFile.isFile) listOf(layoutFile) else emptyList() })
+    doLast {
+        if (!layoutFile.isFile) {
+            println("No protocol_cores/layout.json; skipping protocol core verification.")
+            return@doLast
+        }
+        val root = layoutFile.parentFile
+        val json = groovy.json.JsonSlurper().parse(layoutFile) as Map<*, *>
+        val libraries = json["libraries"] as? List<*> ?: emptyList<Any>()
+        val seen = mutableSetOf<String>()
+        for (entry in libraries) {
+            val library = entry as? Map<*, *> ?: throw GradleException("Invalid protocol core entry")
+            val abi = library["abi"] as? String ?: continue
+            val name = library["name"] as? String ?: continue
+            val relative = library["relative"] as? String ?: continue
+            if (abi !in abiDirs) continue
+            val file = root.resolve(relative)
+            if (!file.isFile) throw GradleException("Protocol core missing for $abi: $relative")
+            seen += "$abi/$name"
+            protocolCoreLibraries.getOrPut("abi:$abi") { mutableSetOf() } += name
+        }
+        for (abi in abiDirs) {
+            for (name in protocolCoreLibraries["abi:$abi"].orEmpty()) {
+                val packaged = root.resolve("lib/$abi/$name")
+                if (!packaged.isFile) throw GradleException("Protocol core $name not packaged for $abi")
+            }
+        }
+        println("Protocol cores verified: ${seen.size}")
+    }
+}
+tasks.matching {
+    it.name == "mergeReleaseNativeLibs" || (it.name.startsWith("merge") && it.name.endsWith("NativeLibs"))
+}.configureEach {
+    dependsOn("syncProtocolCoreLibraries")
+}
 val androidSdkDir = localProperties.getProperty("sdk.dir")
     ?: System.getenv("ANDROID_HOME")
     ?: System.getenv("ANDROID_SDK_ROOT")
@@ -354,10 +398,9 @@ tasks.matching { it.name == "packageRelease" }.configureEach {
 }
 
 tasks.matching {
-    it.name.startsWith("merge") &&
-        (it.name.endsWith("NativeLibs") || it.name.endsWith("JniLibFolders"))
+    it.name == "mergeReleaseNativeLibs" || (it.name.startsWith("merge") && it.name.endsWith("NativeLibs"))
 }.configureEach {
-    dependsOn("buildNativeClient")
+    dependsOn("syncProtocolCoreLibraries", "buildNativeClient")
 }
 
 val verifyVersionSynchronization = tasks.register<Exec>("verifyVersionSynchronization") {

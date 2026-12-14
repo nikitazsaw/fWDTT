@@ -66,7 +66,7 @@ internal sealed partial class MainWindow
                 journalOperation.Describe(result.Summary) + $" · попытка {attempt}. Канал FWDTT: {path}." +
                 (changed ? " Состояние подключения FWDTT менялось во время запроса." : "") +
                 " Маршрут SSH выбирает Windows.", "ssh_request");
-            if (currentSection == "Журнал") RefreshLogs();
+            if (currentSection == "Логи") RefreshLogs();
         })));
         try { return operation.Mutating
             ? await serverMutations.RunAsync(() => request.RunAsync(target, operation, cancel.Token))

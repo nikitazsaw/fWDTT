@@ -171,13 +171,11 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-private const val ReleasesUrl = "https://github.com/Ivan4537/WDTT-Plus/releases"
-private const val IssuesUrl = "https://github.com/Ivan4537/WDTT-Plus/issues/new/choose"
-private const val DeveloperProfileUrl = "https://github.com/Ivan4537"
-private const val RepositoryUrl = "https://github.com/Ivan4537/WDTT-Plus"
+private const val ReleasesUrl = "https://github.com/nikitazsaw/fWDTT/releases"
+private const val IssuesUrl = "https://github.com/nikitazsaw/fWDTT/issues/new/choose"
+private const val RepositoryUrl = "https://github.com/nikitazsaw/fWDTT"
 private const val ChangelogUrl = "$RepositoryUrl/blob/main/CHANGELOG.md"
 private const val ProjectDonateFallbackUrl = "https://yoomoney.ru/to/410012216336438"
-private const val OriginalDonateUrl = "https://yoomoney.ru/to/4100119505530465/"
 private val DonateActionButtonColor = Color(0xFF00AEA5)
 
 private val browserPackages = listOf(
@@ -889,7 +887,7 @@ fun InfoTab(
 
         ExpandableSectionCard(
             title = "О проекте",
-            itemCount = "4 ссылки",
+            itemCount = "3 ссылки",
             expanded = projectExpanded,
             modifier = Modifier.onGloballyPositioned { projectSectionY = it.positionInParent().y },
             onToggle = {
@@ -911,20 +909,6 @@ fun InfoTab(
                 )
             }
         ) {
-			ProjectLinkRow(
-				title = "Разработка модификации",
-				subtitle = "GitHub профиль Ivan4537",
-				onClick = { openUrlInBrowser(context, DeveloperProfileUrl) },
-				icon = {
-					Icon(
-						imageVector = Icons.Default.Person,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-			)
-
 			ProjectLinkRow(
 				title = "Репозиторий FWDTT",
 				subtitle = "Исходники и релизы приложения",
@@ -1045,11 +1029,6 @@ fun InfoTab(
                 highlightNoServerBlock = false
                 showSupportDialog = false
                 openUrlInBrowser(context, ProjectDonateFallbackUrl)
-            },
-			onDonateOriginalClick = {
-                highlightNoServerBlock = false
-                showSupportDialog = false
-                openUrlInBrowser(context, OriginalDonateUrl)
             }
 		)
 	}
@@ -1212,14 +1191,9 @@ private fun AdditionalActionsDialog(
     highlightSecondaryAction: Boolean,
     onSecondaryHighlightConsumed: () -> Unit,
     onActionClick: (RemoteUiAction) -> Unit,
-    onProjectFallbackClick: () -> Unit,
-	onDonateOriginalClick: () -> Unit
+    onProjectFallbackClick: () -> Unit
 ) {
-	var originalAuthorExpanded by rememberSaveable { mutableStateOf(false) }
 	val supportScrollState = rememberScrollState()
-	val supportScope = rememberCoroutineScope()
-	val topRevealOffsetPx = with(LocalDensity.current) { 10.dp.toPx() }
-	var originalAuthorSectionY by remember { mutableStateOf(0f) }
 	BoundedAppDialog(
 		onDismissRequest = onDismiss,
 		properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -1306,113 +1280,7 @@ private fun AdditionalActionsDialog(
                         )
                     }
 
-					OriginalAuthorSupportBlock(
-						expanded = originalAuthorExpanded,
-						onToggle = {
-							val willExpand = !originalAuthorExpanded
-							originalAuthorExpanded = willExpand
-							if (willExpand) {
-								supportScope.launch {
-									delay(80)
-									supportScrollState.animateScrollTo(
-										(originalAuthorSectionY - topRevealOffsetPx)
-											.toInt()
-											.coerceAtLeast(0),
-									)
-								}
-							}
-						},
-						onClick = onDonateOriginalClick,
-						modifier = Modifier.onGloballyPositioned {
-							originalAuthorSectionY = it.positionInParent().y
-						},
-					)
 					Spacer(Modifier.height(4.dp))
-				}
-			}
-		}
-	}
-}
-
-@Composable
-private fun OriginalAuthorSupportBlock(
-	expanded: Boolean,
-	onToggle: () -> Unit,
-	onClick: () -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	val arrowRotation by animateFloatAsState(
-		targetValue = if (expanded) 180f else 0f,
-		label = "original_author_arrow_rotation",
-	)
-	Surface(
-		modifier = modifier,
-		shape = RoundedCornerShape(22.dp),
-		color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-		border = BorderStroke(
-			1.dp,
-			MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-		),
-	) {
-		Column(modifier = Modifier.fillMaxWidth()) {
-			Row(
-				modifier = Modifier
-					.fillMaxWidth()
-					.clip(RoundedCornerShape(22.dp))
-					.remoteFocusOutline(RoundedCornerShape(22.dp))
-					.clickable(onClick = onToggle)
-					.padding(horizontal = 16.dp, vertical = 14.dp),
-				horizontalArrangement = Arrangement.spacedBy(10.dp),
-				verticalAlignment = Alignment.CenterVertically,
-			) {
-				Icon(
-					Icons.Default.Person,
-					contentDescription = null,
-					tint = MaterialTheme.colorScheme.primary,
-					modifier = Modifier.size(20.dp),
-				)
-				Text(
-					"Автор оригинального приложения",
-					modifier = Modifier.weight(1f),
-					style = MaterialTheme.typography.titleSmall,
-					fontWeight = FontWeight.Bold,
-				)
-				Icon(
-					Icons.Default.KeyboardArrowDown,
-					contentDescription = if (expanded) "Свернуть" else "Развернуть",
-					modifier = Modifier.size(24.dp).rotate(arrowRotation),
-					tint = MaterialTheme.colorScheme.onSurfaceVariant,
-				)
-			}
-			AnimatedVisibility(
-				visible = expanded,
-				enter = expandVertically() + fadeIn(),
-				exit = shrinkVertically() + fadeOut(),
-			) {
-				Column(
-					modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-					verticalArrangement = Arrangement.spacedBy(12.dp),
-				) {
-					HorizontalDivider(
-						color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f),
-					)
-					Text(
-						"Оригинальная основа проекта создана amurcanov. Можно отдельно поддержать автора исходного приложения.",
-						style = MaterialTheme.typography.bodySmall,
-						color = MaterialTheme.colorScheme.onSurfaceVariant,
-						lineHeight = 18.sp,
-					)
-					Button(
-						onClick = onClick,
-						shape = RoundedCornerShape(18.dp),
-						colors = ButtonDefaults.buttonColors(
-							containerColor = MaterialTheme.colorScheme.primary,
-							contentColor = Color.White,
-						),
-						modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp),
-					) {
-						Text("ЮMoney", fontWeight = FontWeight.Bold)
-					}
 				}
 			}
 		}
@@ -1928,7 +1796,7 @@ private fun HeroBrandPill(
                 textAlign = TextAlign.Center
             )
             Text(
-                text = AppBranding.PREVIOUS_NAME,
+                text = "PRIVATE NETWORK",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

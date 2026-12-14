@@ -214,7 +214,7 @@ internal sealed partial class MainWindow
     private async Task<bool> TryCompleteReturnedActionAsync(string value)
     {
         _ = RemoteDocuments.ActivationDocument(value); // A callback is only a wake-up signal.
-        if (pendingManagedLaunch is not { CompletionKey.Length: > 0 } launch || pendingManagedSlot is < 0 or > 2 ||
+        if (pendingManagedLaunch is not { CompletionKey.Length: > 0 } launch || pendingManagedSlot < 0 || pendingManagedSlot >= profiles.Profiles.Count ||
             launch.CompletionExpires <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() ||
             profiles.Profiles[pendingManagedSlot].Binding != pendingManagedBinding) return false;
         int slot = pendingManagedSlot;

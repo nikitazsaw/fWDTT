@@ -15,7 +15,7 @@ public static class TeamsSessionStore
     private static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Fwdtt-Teams");
     private static string Scope(string user, TeamsSessionScope scope)
     {
-        if (!new SecurityIdentifier(user).IsAccountSid() || scope.Slot is < 0 or > 2 ||
+        if (!new SecurityIdentifier(user).IsAccountSid() || scope.Slot < 0 ||
             !Guid.TryParseExact(scope.DeviceId, "D", out var device) || device == Guid.Empty ||
             !Guid.TryParseExact(scope.ProfileId, "D", out var profile) || profile == Guid.Empty) throw new ArgumentException("Guest scope invalid");
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{user}|{scope.DeviceId}|{scope.Slot}|{scope.ProfileId}"))).ToLowerInvariant();

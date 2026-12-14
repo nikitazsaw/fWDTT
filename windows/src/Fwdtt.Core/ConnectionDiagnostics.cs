@@ -19,8 +19,8 @@ public static class ConnectionDiagnostics
 
     public static int ReportSlot(ServiceSnapshot? state, int selectedSlot)
     {
-        if (selectedSlot is < 0 or > 2) throw new ArgumentOutOfRangeException(nameof(selectedSlot));
-        return state is { Slot: >= 0 and <= 2 } && state.State is not ("disconnected" or "other_user_active")
+        if (selectedSlot < 0) throw new ArgumentOutOfRangeException(nameof(selectedSlot));
+        return state is { Slot: >= 0 } && state.State is not ("disconnected" or "other_user_active")
             ? state.Slot.Value : selectedSlot;
     }
 

@@ -52,6 +52,13 @@ func teamsCanRetry(err error) bool {
 	if f.Code == "LIMIT" || f.Code == "HTTP_429" {
 		return true
 	}
+	if f.Code == "RETRY_REQUIRED" {
+		// Only a deferred RETRY_REQUIRED can mature inside this run (its
+		// pending write ages past one minute); a plain one is terminal for
+		// automatic recovery and must not be replayed.
+		var deferred *teamsDeferredFailure
+		return errors.As(err, &deferred)
+	}
 	if (f.Stage == "call" || f.Stage == "login") && (f.Code == "API_2" || f.Code == "API_8" || f.Code == "API_11") {
 		return true
 	}
@@ -355,8 +362,21 @@ func (p *teamsProvider) fetch(ctx context.Context, group int) (fetchedTurnCreden
 		return fetchedTurnCredentials{}, &teamsDeferredFailure{&teamsFailure{stage, code}, d.PauseUntil.Sub(now)}
 	}
 	if g != nil && g.Pending != "" {
-		if !p.allowPendingRetry || g.Run == p.run || now.Sub(g.At) < time.Minute {
-			return fetchedTurnCredentials{}, &teamsFailure{g.Pending, "RETRY_REQUIRED"}
+		sameRun := g.Run == p.run
+		if now.Sub(g.At) < time.Minute || (!sameRun && !p.allowPendingRetry) {
+			failure := &teamsFailure{g.Pending, "RETRY_REQUIRED"}
+			if sameRun || p.allowPendingRetry {
+				// Fetch holds the file lock, so any pending write from this
+				// run belongs to a finished advance. Once it ages past one
+				// minute a single retry may resume; report the remaining
+				// wait instead of poisoning every later fetch in this run.
+				wait := time.Minute - now.Sub(g.At)
+				if wait < time.Second {
+					wait = time.Second
+				}
+				return fetchedTurnCredentials{}, &teamsDeferredFailure{failure, wait}
+			}
+			return fetchedTurnCredentials{}, failure
 		}
 		// A fresh explicit Connect operation may start one new attempt after a
 		// pause. Automatic service recovery never acknowledges uncertain writes.

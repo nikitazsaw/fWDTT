@@ -86,6 +86,8 @@ internal sealed partial class MainWindow
         if (blocked && speedTestCancellation == null && speedTestStatus.Text != SpeedTestQuotaHint) speedTestStatus.Text = SpeedTestQuotaHint;
         else if (!blocked && applicationRules && speedTestCancellation == null && speedTestStatus.Text != SpeedTestRoutingHint) speedTestStatus.Text = SpeedTestRoutingHint;
         else if (!blocked && !applicationRules && speedTestStatus.Text is SpeedTestRoutingHint or SpeedTestQuotaHint) speedTestStatus.Text = "";
+        RefreshPingPresentation();
+        UpdateDashboardTraffic(fresh, t, ready);
         if (renderValues) trafficSession.Text = t == null ? "Счётчики появятся после подключения." :
             (!uiServiceAvailable ? "Последние полученные данные" : ready ? fresh ? "Обновляется автоматически" : "Ожидаем свежие данные" : ConnectionPresentation.CanStopRuntime(snapshot) ? "Сессия приостановлена" : "Последняя сессия") + " · с " +
             DateTimeOffset.FromUnixTimeMilliseconds(t.StartedAt).ToLocalTime().ToString("dd.MM.yyyy HH:mm") + ". Новое подключение начинает новую сессию.";

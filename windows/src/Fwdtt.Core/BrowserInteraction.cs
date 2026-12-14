@@ -13,7 +13,7 @@ public static class BrowserInteraction
         host.EndsWith(".vk.ru", StringComparison.Ordinal) || host.EndsWith(".vk.com", StringComparison.Ordinal);
     public static string SessionScope(Guid device, int slot, string binding, string owner = "")
     {
-        if (device == Guid.Empty || slot is < 0 or > 2 || binding.Length > 256 || binding.Any(char.IsControl) ||
+        if (device == Guid.Empty || slot < 0 || binding.Length > 256 || binding.Any(char.IsControl) ||
             owner.Length > 0 && (!Guid.TryParseExact(owner, "D", out var id) || id == Guid.Empty)) throw new ArgumentException();
         string identity = $"{device:D}|{slot}|{binding}" + (owner.Length > 0 ? "|" + owner : "");
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity))).ToLowerInvariant();

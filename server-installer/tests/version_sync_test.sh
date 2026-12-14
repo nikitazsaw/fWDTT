@@ -63,7 +63,7 @@ grep -Fxq "internal const val SERVER_UPDATE_TARGET_VERSION = $WDTT_SERVER_VERSIO
     "$REPOSITORY_ROOT/app/src/main/java/com/wdtt/plus/ui/ServerUpdateSafety.kt" ||
     fail "защита Android-деплоя не соответствует версии $WDTT_SERVER_VERSION"
 grep -Fxq "    public const int ServerVersion = $WDTT_SERVER_VERSION;" \
-    "$REPOSITORY_ROOT/windows/src/Tarvis.Admin/ServerDeploy.cs" ||
+    "$REPOSITORY_ROOT/windows/src/Fwdtt.Admin/ServerDeploy.cs" ||
     fail "Windows-деплой не соответствует версии $WDTT_SERVER_VERSION"
 
 installer_version="$(sed -n 's/^readonly INSTALLER_VERSION="\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)"$/\1/p' "$INSTALLER")"
@@ -74,7 +74,7 @@ grep -Fq "\`wdtt-server\` версии \`$WDTT_SERVER_VERSION\`" <<<"$installer_
     fail "инструкция ручной установки указывает другую версию сервера"
 grep -Fq "автономный установщик \`$installer_version\`" <<<"$installer_intro" ||
     fail "инструкция ручной установки указывает другую версию скрипта"
-bundle_name="TARVIS-server-v${WDTT_SERVER_VERSION}-installer-${installer_version}-linux-amd64.tar.gz"
+bundle_name="FWDTT-server-v${WDTT_SERVER_VERSION}-installer-${installer_version}-linux-amd64.tar.gz"
 grep -Fxq "$bundle_name" "$INSTALLER_README" ||
     fail "имя серверного архива в инструкции не соответствует выпуску"
 grep -Fxq "$bundle_name.sha256" "$INSTALLER_README" ||
