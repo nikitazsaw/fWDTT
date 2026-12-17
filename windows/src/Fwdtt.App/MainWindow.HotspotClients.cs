@@ -133,7 +133,7 @@ internal sealed partial class MainWindow
             row.ColumnDefinitions.Add(new() { Width = new GridLength(22) });
             row.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
             Grid.SetColumn(labels, 1);
-            var tile = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource SubtleFillColorSecondaryBrush}' CornerRadius='6' Padding='8,6'/>");
+            var tile = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource SubtleFillColorSecondaryBrush}' CornerRadius='2' Padding='8,6'/>");
             tile.Child = row;
             var item = new ContentControl
             {

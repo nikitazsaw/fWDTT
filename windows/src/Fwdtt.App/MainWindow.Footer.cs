@@ -10,9 +10,9 @@ internal sealed partial class MainWindow
     private readonly Button footerSettings = new();
     private readonly Border footerSettingsSelection = (Border)XamlReader.Load("""
         <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-          Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Visibility="Collapsed">
+          Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="2" Visibility="Collapsed">
           <Border Background="{ThemeResource AccentFillColorDefaultBrush}" Width="3" Height="16"
-            CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            CornerRadius="0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
         </Border>
         """);
 
@@ -41,7 +41,7 @@ internal sealed partial class MainWindow
         // The card adds 4 DIP (border + padding). Compensate inside its rows
         // while preserving the surface inset and native button hit targets.
         button.Padding = inCard ? new Thickness(0, 8, 8, 8) : new Thickness(4, 8, 12, 8);
-        button.BorderThickness = new Thickness(0); button.CornerRadius = new CornerRadius(4);
+        button.BorderThickness = new Thickness(0); button.CornerRadius = new CornerRadius(2);
         // The entire row is one standard button, with native keyboard, focus,
         // touch and flyout behaviour. Normal rows are transparent over the group.
         button.Resources = (ResourceDictionary)XamlReader.Load("""

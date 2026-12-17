@@ -18,7 +18,14 @@ internal sealed partial class MainWindow
     private InfoBar? notification;
     private readonly Dictionary<string, StackPanel> pages = [];
     private readonly Dictionary<string, NavigationViewItem> destinations = [];
-    private NavigationViewItem? connectionsNavigation, serverNavigation, routingNavigation, diagnosticsNavigation, systemNavigation;
+    private NavigationViewItem? connectionsNavigation, serverNavigation;
+    private Border? sidebarCard;
+    private Grid? versionFooterHost;
+    private double shellWidth;
+    private bool NarrowShell => shellWidth > 0 && shellWidth < 860;
+    private double SidebarWidth => appearance.CompactMenu
+        ? (NarrowShell ? 140 : 152)
+        : (NarrowShell ? 152 : 172);
     private (bool Managed, bool Owner, bool HasServer)? navigationPresentation;
     private readonly TextBlock pageTitle = new() { FontSize = 28, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock pageDescription = Paragraph("");
@@ -34,10 +41,9 @@ internal sealed partial class MainWindow
     private readonly TextBlock dashboardHint = Paragraph("");
     private readonly TextBlock dashboardClock = new() { FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
     private readonly TextBlock dashboardBadgeText = new() { FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, CharacterSpacing = 40 };
-    private readonly Border dashboardBadge = new() { CornerRadius = new CornerRadius(20), Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
+    private readonly Border dashboardBadge = new() { CornerRadius = new CornerRadius(2), Padding = new Thickness(8, 3, 8, 3), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
     private readonly Ellipse dashboardDot = new() { Width = 10, Height = 10, VerticalAlignment = VerticalAlignment.Center };
-    private Border? effectsLayer;
-    private Button? connectButton, headerDisconnect, requestCancel, paneToggleButton;
+    private Button? connectButton, paneToggleButton;
     private UiPreferences appearance = UiPreferences.Default;
     private string currentSection = "Подключение";
     private bool navigating;
@@ -57,12 +63,8 @@ internal sealed partial class MainWindow
         QwdttTheme.Apply(selectedTheme == ElementTheme.Default
             ? (Microsoft.UI.Xaml.Application.Current.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light)
             : selectedTheme, appearance.Palette);
-        root.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
-        effectsLayer = BuildEffectsLayer();
-        Grid.SetRowSpan(effectsLayer, 2);
-        root.Children.Add(effectsLayer);
-        root.Children.Add(BuildConnectionHeader());
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
         var saveKeys = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.S, Modifiers = Windows.System.VirtualKeyModifiers.Control };
         saveKeys.Invoked += async (_, e) =>
@@ -73,11 +75,29 @@ internal sealed partial class MainWindow
         };
         root.KeyboardAccelerators.Add(saveKeys);
         root.KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;
-        navigation.IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed;
+
+        root.Children.Add(BuildTopBar());
+
+        var transparent = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        navigation.Background = transparent;
         navigation.PaneDisplayMode = NavigationViewPaneDisplayMode.Auto;
-        navigation.Background = ThemeBrush("QwdttAppSurfaceBrush");
-        // The default toggle overlays Content in minimal mode. Keep it in the header.
+        navigation.IsPaneOpen = true;
+        navigation.Resources["NavigationViewExpandedPaneBackground"] = transparent;
+        navigation.Resources["NavigationViewDefaultPaneBackground"] = transparent;
+        navigation.Resources["NavigationViewContentBackground"] = transparent;
+        navigation.Resources["NavigationViewSelectionIndicatorForeground"] = transparent;
+        navigation.Resources["NavigationViewItemBackgroundSelected"] = ThemeBrush("QwdttNavSelectedGradientBrush");
+        navigation.Resources["NavigationViewItemBackgroundSelectedPointerOver"] = ThemeBrush("QwdttNavSelectedGradientBrush");
+        navigation.Resources["NavigationViewItemOnLeftMinHeight"] = 33.3d;
+        navigation.Resources["NavigationViewItemOnLeftIconBoxHeight"] = 16.5d;
+        navigation.Resources["NavigationViewItemButtonMargin"] = new Thickness(4, 1.45, 4, 1.45);
+        // The reference sidebar never shows expand chevrons: move the 40px
+        // chevron column out of the item bounds.
+        navigation.Resources["NavigationViewItemExpandChevronMargin"] = new Thickness(0, 0, -64, 0);
+        // The default toggle overlays Content in minimal mode. Keep it in the top bar.
         navigation.IsPaneToggleButtonVisible = false;
+        navigation.IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed;
+        navigation.FontSize = 10.5;
         navigation.DisplayModeChanged += (_, _) => QueueNavigationPaneUpdate();
         navigation.RegisterPropertyChangedCallback(NavigationView.IsPaneOpenProperty, (_, _) => QueueNavigationPaneUpdate());
         navigation.SizeChanged += (_, e) =>
@@ -89,37 +109,48 @@ internal sealed partial class MainWindow
             // maximizing. The wide layout has no closed/compact pane.
             if (NavigationPaneIsExpanded()) e.Cancel = true;
         };
-        // A drawer keeps nested destinations in one visual tree at narrow widths.
-        navigation.ExpandedModeThresholdWidth = 1080; navigation.CompactModeThresholdWidth = 1080;
+        // At every supported window size the sidebar stays visible. Only an
+        // unusually narrow display falls back to the overlay drawer.
+        navigation.ExpandedModeThresholdWidth = 600; navigation.CompactModeThresholdWidth = 600;
         navigation.IsSettingsVisible = false;
+        navigation.OpenPaneLength = SidebarWidth;
+        navigation.PaneHeader = new Border { Height = 15.2 };
         InitializeWindowPlacement();
-        navigation.MenuItems.Add(Destination("Подключение"));
-        connectionsNavigation = Group("Профили", "Параметры профиля", "Доступ и хеши");
+
+        // Eight destinations from the reference. Technical screens stay
+        // reachable inside these branches without changing their stable keys.
+        navigation.MenuItems.Add(Destination("Подключение", "Соединение"));
+        if (navigation.MenuItems[0] is NavigationViewItem firstDestination)
+            firstDestination.Margin = new Thickness(9, 0, 12, 5.9);
+        connectionsNavigation = Group("Профили", "Параметры профиля", "Импорт и экспорт", "Доступ и хеши");
+        serverNavigation = Group("Сервер", "Мой сервер", "Клиенты сервера", "SSH-доступ", "Резервные копии", "Установка сервера", "Диагностика сервера");
+        connectionsNavigation.MenuItems.Add(serverNavigation);
         navigation.MenuItems.Add(connectionsNavigation);
-        navigation.MenuItems.Add(Destination("Импорт и экспорт"));
-        routingNavigation = Group("Сеть", "Правила VPN", "Доверенные сети");
-        navigation.MenuItems.Add(routingNavigation);
-        serverNavigation = Group("Свой сервер", "Мой сервер", "Клиенты сервера", "SSH-доступ", "Резервные копии", "Установка сервера");
-        navigation.MenuItems.Add(serverNavigation);
-        diagnosticsNavigation = Group("Мониторинг", "История пинга", "История скорости", "Статистика трафика", "Качество соединения", "История подключений", "Диагностика", "Логи");
-        navigation.MenuItems.Add(diagnosticsNavigation);
-        systemNavigation = Group("Система", "Настройки", "Приложение и устройство");
-        navigation.MenuItems.Add(systemNavigation);
-        navigation.PaneFooter = null;
+        var analyticsDestination = Destination("Статистика трафика", "Аналитика");
+        analyticsDestination.Icon = AnalyticsNavIcon();
+        navigation.MenuItems.Add(analyticsDestination);
+        navigation.MenuItems.Add(Destination("Качество соединения", "Качество"));
+        navigation.MenuItems.Add(Group("История", "История подключений", "История пинга", "История скорости"));
+        navigation.MenuItems.Add(Destination("Логи", "Логи"));
+        navigation.MenuItems.Add(Destination("Диагностика", "Диагностика"));
+        navigation.MenuItems.Add(Group("Настройки", "Настройки", "Правила VPN", "Доверенные сети", "Приложение и устройство"));
+        foreach (var item in navigation.MenuItems.OfType<NavigationViewItem>()) item.IsExpanded = false;
         ApplyUiPreferences();
         navigation.ItemInvoked += (_, e) =>
         {
             if (e.InvokedItemContainer is NavigationViewItem { MenuItems.Count: > 0 } group)
                 InvokeNavigationGroup(group);
         };
+
         var workspace = new Grid();
         workspace.RowDefinitions.Add(new() { Height = GridLength.Auto });
         workspace.RowDefinitions.Add(new() { Height = GridLength.Auto });
         workspace.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
         workspace.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        workspace.Children.Add(BuildConnectionHeader());
         // Use the native message area, which measures wrapped text and reserves
         // its bottom padding even when an action button occupies another row.
-        var message = notification = new InfoBar { IsOpen = notice.Text.Length > 0, IsClosable = true, Message = notice.Text, Margin = new Thickness(20, 8, 20, 0) };
+        var message = notification = new InfoBar { IsOpen = notice.Text.Length > 0, IsClosable = true, Message = notice.Text, Margin = new Thickness(12, 4, 10, 0) };
         notice.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
         {
             message.ActionButton = null;
@@ -131,14 +162,25 @@ internal sealed partial class MainWindow
         BuildProfileStatusNotice();
         BuildApplicationUpdateNotice();
         var messages = new StackPanel(); messages.Children.Add(message); messages.Children.Add(managedProfileNotice); messages.Children.Add(applicationUpdateNotice);
+        // A closed InfoBar is not always fully collapsed by its template; the
+        // message area must not reserve vertical space above the dashboard.
+        void SyncMessages() => messages.Visibility = message.IsOpen || managedProfileNotice.IsOpen || applicationUpdateNotice.IsOpen
+            ? Visibility.Visible : Visibility.Collapsed;
+        message.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, (_, _) => SyncMessages());
+        managedProfileNotice.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, (_, _) => SyncMessages());
+        applicationUpdateNotice.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, (_, _) => SyncMessages());
+        SyncMessages();
+        Grid.SetRow(messages, 1);
         workspace.Children.Add(messages);
         // A finite viewport owns the width. Expanders cannot change it during measure.
         var contentHost = new Grid(); contentHost.Children.Add(body);
         contentHost.SizeChanged += (_, e) => body.Width = Math.Min(1060, e.NewSize.Width);
         contentScroll.Content = contentHost; contentScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         contentScroll.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        contentScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        contentScroll.Background = transparent;
         Grid.SetRow(contentScroll, 2); workspace.Children.Add(contentScroll);
-        var editBar = new Grid { Padding = new Thickness(20, 10, 20, 10), ColumnSpacing = 12 };
+        var editBar = new Grid { Padding = new Thickness(14, 10, 12, 12), ColumnSpacing = 12 };
         editBar.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         editBar.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); editBar.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         var editHelp = Paragraph("Изменения применяются при следующем подключении."); editHelp.VerticalAlignment = VerticalAlignment.Center; editHelp.FontSize = 12;
@@ -149,15 +191,60 @@ internal sealed partial class MainWindow
         editBar.Visibility = Visibility.Collapsed;
         editState.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => editBar.Visibility = dirty ? Visibility.Visible : Visibility.Collapsed);
         Grid.SetRow(editBar, 3); workspace.Children.Add(editBar);
-        navigation.Content = workspace; Grid.SetRow(navigation, 1); root.Children.Add(navigation); Content = root;
+        navigation.Content = workspace;
+
+        // Floating sidebar card stays behind the transparent NavigationView pane.
+        sidebarCard = new Border
+        {
+            Width = Math.Max(120, SidebarWidth - 12),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Margin = new Thickness(6, 5, 0, 13),
+            CornerRadius = new CornerRadius(16),
+            Background = ThemeBrush("QwdttSidebarCardBrush"),
+            BorderBrush = ThemeBrush("QwdttSidebarCardStrokeBrush"),
+            BorderThickness = new Thickness(1),
+            IsHitTestVisible = false
+        };
+        var contentArea = new Grid();
+        contentArea.Children.Add(sidebarCard);
+        contentArea.Children.Add(navigation);
+        // Version card floats above the bottom of the sidebar card instead of
+        // reserving pane-footer space that would push the last item upward.
+        versionFooterHost = new Grid
+        {
+            VerticalAlignment = VerticalAlignment.Bottom,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Width = Math.Max(120, SidebarWidth - 12),
+            Margin = new Thickness(6, 0, 0, 2),
+            IsHitTestVisible = true
+        };
+        versionFooterHost.Children.Add(BuildVersionFooter());
+        contentArea.Children.Add(versionFooterHost);
+        Grid.SetRow(contentArea, 1);
+        root.Children.Add(contentArea);
+        Content = root;
+        root.SizeChanged += (_, e) =>
+        {
+            double width = e.NewSize.Width;
+            if (Math.Abs(width - shellWidth) < 1) return;
+            shellWidth = width;
+            ApplySidebarMetrics();
+        };
+        if (titleBarDragRegion != null) ConfigureTitleBar(titleBarDragRegion);
         navigation.SelectionChanged += (_, e) =>
         {
+            UpdateNavigationWeights(e.SelectedItem as NavigationViewItem);
             if (navigating || e.SelectedItem is not NavigationViewItem { Tag: string section } item) return;
             if (item.MenuItems.Count > 0)
                 DispatcherQueue.TryEnqueue(() => { if (ReferenceEquals(navigation.SelectedItem, item) && item.IsExpanded) NavigateTo(section); });
             else ShowSection(section);
         };
-        navigation.Loaded += (_, _) => { NavigateTo(currentSection); QueueNavigationPaneUpdate(); };
+        navigation.Loaded += (_, _) =>
+        {
+            NavigateTo(currentSection); QueueNavigationPaneUpdate();
+            if (titleBarDragRegion != null) ConfigureTitleBar(titleBarDragRegion);
+        };
         var changes = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         changes.Tick += (_, _) => RefreshUiState(); changes.Start(); Closed += (_, _) => changes.Stop();
     }
@@ -184,18 +271,24 @@ internal sealed partial class MainWindow
         });
     }
 
-    private NavigationViewItem Destination(string label)
+    private NavigationViewItem Destination(string section, string? label = null)
     {
-        var item = new NavigationViewItem { Content = label, Tag = label };
-        item.Icon = OutlineIcon(label);
-        Help(item, PageDescription(label));
-        destinations.Add(label, item); return item;
+        label ??= section;
+        var item = new NavigationViewItem { Content = label, Tag = section };
+        if (OutlineIcon(label) is { } icon)
+        {
+            icon.FontSize = 17.5;
+            icon.Margin = new Thickness(-4, 0, 0, 0);
+            item.Icon = icon;
+        }
+        Help(item, PageDescription(section));
+        destinations.Add(section, item); return item;
     }
     private void RefreshTransferNavigation(Profile profile)
     {
         // Keep the navigation key and item container stable when the profile changes.
         const string destination = "Импорт и экспорт";
-        string label = profile.Managed ? "Импорт" : destination;
+        string label = "Импорт";
         string description = profile.Managed
             ? "Добавьте подключение или откройте ссылку обновления от сервиса. Также можно импортировать файл .wdtt или QR-код."
             : PageDescription(destination);
@@ -203,8 +296,8 @@ internal sealed partial class MainWindow
         {
             item.Content = label;
             AutomationProperties.SetName(item, label);
-            Help(item, description);
         }
+        if (destinations.TryGetValue(destination, out item)) Help(item, description);
         if (currentSection == destination)
         {
             if (pageTitle.Text != label) pageTitle.Text = label;
@@ -213,15 +306,61 @@ internal sealed partial class MainWindow
     }
     private NavigationViewItem Group(string label, params string[] children)
     {
-        var parent = new NavigationViewItem { Content = label, Icon = OutlineIcon(label), Tag = children[0] };
+        var parent = new NavigationViewItem { Content = label, Tag = children[0], IsExpanded = false };
+        if (OutlineIcon(label) is { } icon)
+        {
+            icon.FontSize = 17.5;
+            icon.Margin = new Thickness(-4, 0, 0, 0);
+            parent.Icon = icon;
+        }
         WireNavigationGroup(parent);
         Help(parent, PageDescription(children[0]));
-        foreach (var child in children) parent.MenuItems.Add(Destination(child));
+        foreach (var child in children)
+        {
+            var item = Destination(child, NestedLabel(child));
+            // Nested rows are indented by WinUI already; dropping the icon
+            // keeps their labels fully readable inside the compact sidebar.
+            item.Icon = null;
+            parent.MenuItems.Add(item);
+        }
         return parent;
     }
+
+    private static string NestedLabel(string section) => section switch
+    {
+        "Параметры профиля" => "Параметры",
+        "Импорт и экспорт" => "Импорт",
+        "Доступ и хеши" => "Доступ",
+        "Мой сервер" => "Обзор",
+        "Клиенты сервера" => "Клиенты",
+        "SSH-доступ" => "SSH",
+        "Резервные копии" => "Копии",
+        "Установка сервера" => "Установка",
+        "Диагностика сервера" => "Проверка",
+        "История подключений" => "Сессии",
+        "История пинга" => "Пинг",
+        "История скорости" => "Скорость",
+        "Настройки" => "Основные",
+        "Правила VPN" => "Правила",
+        "Доверенные сети" => "Wi-Fi сети",
+        "Приложение и устройство" => "Приложение",
+        _ => section
+    };
     private void NavigateTo(string section)
     {
-        section = VisibleSection(section == "Действия сервиса" ? "Доступ и хеши" : section);
+        section = section switch
+        {
+            "Действия сервиса" => "Доступ и хеши",
+            "Трафик" => "Статистика трафика",
+            "CONNECTION" => "Подключение",
+            "ПРОФИЛИ" => "Параметры профиля",
+            "ИСТОРИЯ" => "История подключений",
+            "КАЧЕСТВО" => "Качество соединения",
+            "ЛОГИ" => "Логи",
+            "НАСТРОЙКИ" => "Настройки",
+            _ => section
+        };
+        section = VisibleSection(section);
         // File/protocol activation can arrive before NavigationView has generated
         // its item containers. Preserve the destination until Loaded.
         if (!navigation.IsLoaded) { ShowSection(section); return; }
@@ -231,11 +370,18 @@ internal sealed partial class MainWindow
             destinations.TryGetValue(section, out var destination);
             if (destination != null)
                 foreach (var parent in navigation.MenuItems.OfType<NavigationViewItem>())
-                    if (!parent.IsExpanded && parent.MenuItems.Contains(destination)) parent.IsExpanded = true;
+                    ExpandNavigationAncestors(parent, destination);
             navigation.SelectedItem = destination; ShowSection(section);
             if (navigation.DisplayMode != NavigationViewDisplayMode.Expanded) navigation.IsPaneOpen = false;
         }
         finally { navigating = false; }
+    }
+    private static bool ExpandNavigationAncestors(NavigationViewItem parent, NavigationViewItem destination)
+    {
+        if (ReferenceEquals(parent, destination)) return true;
+        foreach (var child in parent.MenuItems.OfType<NavigationViewItem>())
+            if (ExpandNavigationAncestors(child, destination)) { parent.IsExpanded = true; return true; }
+        return false;
     }
     private void ShowSection(string section)
     {
@@ -256,8 +402,11 @@ internal sealed partial class MainWindow
             foreach (var child in children) page.Children.Add(child);
             pages.Add(section, page);
         }
-        pageTitle.Text = section; pageDescription.Text = PageDescription(section);
-        body.Children.Add(pageTitle); body.Children.Add(pageDescription); body.Children.Add(page);
+        pageTitle.Text = PageTitle(section); pageDescription.Text = PageDescription(section);
+        // The Premium Dark shell keeps the workspace clean: each destination
+        // opens straight into its hero/dashboard cards without a legacy
+        // oversized page heading above them.
+        body.Children.Add(page);
         AnimatePage(page);
         if (section is "Подключение" or "Доступ и хеши") RequestProfileStatus();
         ApplyContextHelp(page);
@@ -268,6 +417,13 @@ internal sealed partial class MainWindow
             contentScroll.Focus(FocusState.Programmatic); contentScroll.ChangeView(null, 0, null, true);
         });
     }
+    private static string PageTitle(string section) => section switch
+    {
+        "Подключение" => "CONNECTION",
+        "Статистика трафика" => "ТРАФИК",
+        "Логи" => "ЛОГИ",
+        _ => section
+    };
     private static string PageDescription(string section) => section switch
     {
         "Подключение" => "Состояние защищённого соединения, реальная скорость и задержка.",
@@ -341,8 +497,8 @@ internal sealed partial class MainWindow
             Background = (Brush)Application.Current.Resources[background],
             BorderBrush = (Brush)Application.Current.Resources[stroke],
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(20),
-            Padding = new Thickness(20)
+            CornerRadius = new CornerRadius(18),
+            Padding = new Thickness(20, 18, 20, 20)
         };
         var content = new StackPanel { Spacing = 14 };
         if (title.Length > 0)
@@ -439,29 +595,66 @@ internal sealed partial class MainWindow
     }
     private bool HasSharingProgress => uiServiceAvailable && ConnectionPresentation.PreparingSharing(snapshot);
 
-    private Border BuildEffectsLayer()
-    {
-        var accent = ((SolidColorBrush)ThemeBrush("QwdttPrimaryBrush")).Color;
-        var gradient = new LinearGradientBrush { StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(1, 1) };
-        gradient.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(0, accent.R, accent.G, accent.B), Offset = 0 });
-        gradient.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(26, accent.R, accent.G, accent.B), Offset = .55 });
-        gradient.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(52, accent.R, accent.G, accent.B), Offset = 1 });
-        return new Border { Background = gradient, IsHitTestVisible = false, Opacity = .6 };
-    }
-
     private void ApplyUiPreferences()
     {
-        navigation.OpenPaneLength = appearance.CompactMenu ? 268 : 300;
-        navigation.Resources["NavigationViewItemOnLeftMinHeight"] = appearance.CompactMenu ? 34d : 42d;
-        navigation.Resources["NavigationViewItemOnLeftIconBoxHeight"] = appearance.CompactMenu ? 16d : 20d;
-        if (effectsLayer != null) effectsLayer.Opacity = appearance.Effects switch
-        {
-            UiPreferences.Warm => .28,
-            UiPreferences.Vivid => 1,
-            _ => .6
-        };
+        ApplySidebarMetrics();
+        navigation.Resources["NavigationViewItemBackgroundSelected"] = ThemeBrush("QwdttNavSelectedGradientBrush");
+        navigation.Resources["NavigationViewItemBackgroundSelectedPointerOver"] = ThemeBrush("QwdttNavSelectedGradientBrush");
+        navigation.Resources["NavigationViewItemOnLeftMinHeight"] = appearance.CompactMenu ? 29.5d : 33.3d;
+        navigation.Resources["NavigationViewItemOnLeftIconBoxHeight"] = appearance.CompactMenu ? 14.5d : 16.5d;
         var interval = TimeSpan.FromSeconds(appearance.StatsSeconds);
         if (timer.Interval != interval) timer.Interval = interval;
+    }
+
+    private void ApplySidebarMetrics()
+    {
+        double width = SidebarWidth;
+        if (Math.Abs(navigation.OpenPaneLength - width) > 0.5)
+            navigation.OpenPaneLength = width;
+        if (topBarBrandColumn != null) topBarBrandColumn.Width = new GridLength(width);
+        if (sidebarCard != null) sidebarCard.Width = Math.Max(120, width - 12);
+        if (versionFooterHost != null) versionFooterHost.Width = Math.Max(120, width - 12);
+        navigation.Resources["NavigationViewItemOnLeftMinHeight"] = appearance.CompactMenu ? 29.5d : 33.3d;
+        navigation.Resources["NavigationViewItemOnLeftIconBoxHeight"] = appearance.CompactMenu ? 14.5d : 16.5d;
+    }
+
+    private static PathIcon AnalyticsNavIcon()
+    {
+        var geometry = new PathGeometry();
+        void AddRect(double x, double y, double w, double h)
+        {
+            var figure = new PathFigure { StartPoint = new Windows.Foundation.Point(x, y), IsClosed = true, IsFilled = true };
+            figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(x + w, y) });
+            figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(x + w, y + h) });
+            figure.Segments.Add(new LineSegment { Point = new Windows.Foundation.Point(x, y + h) });
+            geometry.Figures.Add(figure);
+        }
+        AddRect(1.6, 9.8, 2.9, 7.4);
+        AddRect(6.2, 4.6, 2.9, 12.6);
+        AddRect(10.8, 7.2, 2.9, 10.0);
+        AddRect(0.6, 18.4, 14.8, 1.8);
+        return new PathIcon { Data = geometry, Foreground = ThemeBrush("NavigationViewItemIconForeground"), Margin = new Thickness(-4, 0, 0, 0) };
+    }
+
+    private void UpdateNavigationWeights(NavigationViewItem? selected)
+    {
+        foreach (var item in navigation.MenuItems.OfType<NavigationViewItem>())
+            SetNavigationWeight(item, ReferenceEquals(item, selected));
+    }
+
+    private void SetNavigationWeight(NavigationViewItem item, bool selected)
+    {
+        item.FontWeight = selected ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
+        // Explicit foreground: NavigationViewItem templates do not apply
+        // NavigationViewItemIconForeground to the icon glyph on their own.
+        var iconBrush = ThemeBrush(selected ? "NavigationViewItemIconForegroundSelected" : "NavigationViewItemIconForeground");
+        switch (item.Icon)
+        {
+            case FontIcon fontIcon: fontIcon.Foreground = iconBrush; break;
+            case PathIcon pathIcon: pathIcon.Foreground = iconBrush; break;
+        }
+        foreach (var child in item.MenuItems.OfType<NavigationViewItem>())
+            child.FontWeight = Microsoft.UI.Text.FontWeights.Normal;
     }
 
     private bool? systemAnimations;
@@ -538,8 +731,8 @@ internal sealed partial class MainWindow
         {
             Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
             BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(16),
+            BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(14),
             Padding = new Thickness(20),
             Child = new StackPanel { Spacing = 16, Children = { qualityLabel, qualityValue } }
         };
@@ -552,8 +745,8 @@ internal sealed partial class MainWindow
         {
             Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
             BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(16),
+            BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(14),
             Padding = new Thickness(20),
             Child = new StackPanel { Spacing = 16, Children = {
                 new TextBlock { Text = "Download (пиковая)", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"] },
@@ -571,8 +764,8 @@ internal sealed partial class MainWindow
         {
             Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
             BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(16),
+            BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(14),
             Padding = new Thickness(20),
             Child = new StackPanel { Spacing = 16, Children = {
                 new TextBlock { Text = "Загружено за 30 дней", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextSecondaryBrush"] },
@@ -599,8 +792,8 @@ internal sealed partial class MainWindow
         {
             Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
             BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(16),
+            BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(14),
             Padding = new Thickness(20),
             Child = new StackPanel { Spacing = 16, Children = {
                 new TextBlock { Text = "Качество соединения", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextPrimaryBrush"] },
@@ -616,8 +809,8 @@ internal sealed partial class MainWindow
         {
             Background = (Brush)Application.Current.Resources["QwdttPrimarySurfaceBrush"],
             BorderBrush = (Brush)Application.Current.Resources["QwdttOutlineVariantBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(16),
+            BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(14),
             Padding = new Thickness(20),
             Child = new StackPanel { Spacing = 12, Children = {
                 new TextBlock { Text = "История подключений (30 дней)", FontSize = 14, Foreground = (Brush)Application.Current.Resources["QwdttTextPrimaryBrush"] }

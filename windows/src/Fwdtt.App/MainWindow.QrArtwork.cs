@@ -23,7 +23,7 @@ internal sealed partial class MainWindow
 
     private static FrameworkElement QrPreview(Image image) => new Border
     {
-        Padding = new Thickness(12), CornerRadius = new CornerRadius(8),
+        Padding = new Thickness(12), CornerRadius = new CornerRadius(0),
         HorizontalAlignment = HorizontalAlignment.Center,
         Background = new SolidColorBrush(Microsoft.UI.Colors.White), Child = image
     };

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FWDTT — защищённое подключение для Windows</title>
+  <meta name="description" content="FWDTT — Windows-клиент для защищённого подключения: профили, реальные измерения Ping, Download и Upload, история соединений, диагностика и обновления.">
+  <meta name="theme-color" content="#090910">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="FWDTT — на главную">
+        <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+        <span>FWDTT</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+        <a class="nav-link" href="/" aria-current="page">Главная</a>
+        <a class="nav-link" href="/download">Скачать</a>
+        <a class="nav-link" href="/subscription">Подписка</a>
+        <a class="nav-link" href="/configs">Конфигурации</a>
+        <a class="nav-link" href="/faq">FAQ</a>
+        <a class="nav-link" href="/support">Поддержка</a>
+      </nav>
+      <div class="header-auth" data-auth-slot>
+        <a class="btn btn-ghost btn-sm" href="/login">Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="dot"></span> Windows 10/11 · версия 22.0.0</span>
+          <h1>Защищённое подключение <span class="gradient-text">без лишнего шума</span></h1>
+          <p class="lead">FWDTT — Windows-клиент для WireGuard поверх VK TURN/DTLS. Локальная служба, профили подключений, реальные измерения скорости и понятная диагностика — в одном приложении.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="/download">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+              Скачать для Windows
+            </a>
+            <a class="btn btn-secondary btn-lg" href="/subscription">FWDTT Premium</a>
+          </div>
+          <ul class="hero-points">
+            <li><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Установщик для Windows x64</li>
+            <li><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Открытый исходный код</li>
+            <li><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Без демо-данных</li>
+          </ul>
+        </div>
+
+        <div class="hero-art">
+          <div class="app-mock" role="img" aria-label="Схематичное изображение интерфейса приложения FWDTT для Windows">
+            <div class="mock-top">
+              <div class="mock-brand"><img src="/assets/img/logo.svg" alt="" width="20" height="20"> FWDTT</div>
+              <div class="mock-pill">Профиль <i></i></div>
+              <div class="mock-status"><span class="dot"></span> Служба активна</div>
+              <div class="mock-spacer"></div>
+              <div class="mock-user"><span class="mock-avatar">П</span> Пользователь</div>
+              <div class="mock-caption">− □ ×</div>
+            </div>
+            <div class="mock-body">
+              <aside class="mock-side">
+                <div class="mock-nav is-active"><i></i> Соединение</div>
+                <div class="mock-nav"><i></i> Профили</div>
+                <div class="mock-nav"><i></i> Аналитика</div>
+                <div class="mock-nav"><i></i> Качество</div>
+                <div class="mock-nav"><i></i> История</div>
+                <div class="mock-nav"><i></i> Логи</div>
+                <div class="mock-nav"><i></i> Диагностика</div>
+                <div class="mock-nav"><i></i> Настройки</div>
+                <div class="mock-ver"><strong>v22.0.0</strong> Актуальная версия</div>
+              </aside>
+              <div class="mock-main">
+                <div class="mock-globe"></div>
+                <div class="mock-hero">
+                  <div class="mock-ring">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 5.5v5.2c0 4.3-3 7.2-7 8.8-4-1.6-7-4.5-7-8.8V5.5L12 3Z"/><path d="m9 11.8 2.1 2.1 3.9-4.2"/></svg>
+                  </div>
+                  <div>
+                    <strong>FWDTT</strong>
+                    <span>Защищённое подключение</span>
+                  </div>
+                </div>
+                <div class="mock-chip"><span class="globe-ic"></span> Профиль подключения <span class="chev"></span></div>
+                <div class="mock-metrics">
+                  <div class="mock-metric"><span>Ping</span><b></b></div>
+                  <div class="mock-metric"><span>Download</span><b></b></div>
+                  <div class="mock-metric"><span>Upload</span><b></b></div>
+                </div>
+                <div class="mock-graph">
+                  <svg viewBox="0 0 320 80" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="mockArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#8b5cf6" stop-opacity=".38"/>
+                        <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+                      </linearGradient>
+                      <linearGradient id="mockLine" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#7c3aed"/>
+                        <stop offset=".55" stop-color="#a970ff"/>
+                        <stop offset="1" stop-color="#d3b8ff"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M0 66 C22 62 30 38 52 40 S82 60 104 48 130 24 154 36 182 62 206 46 236 12 262 24 292 44 320 34 L320 80 L0 80 Z" fill="url(#mockArea)"/>
+                    <path d="M0 66 C22 62 30 38 52 40 S82 60 104 48 130 24 154 36 182 62 206 46 236 12 262 24 292 44 320 34" fill="none" stroke="url(#mockLine)" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M0 74 C30 72 40 58 62 60 S94 74 118 64 146 50 170 58 204 74 228 62 260 40 284 50 306 62 320 56" fill="none" stroke="#6d5bd0" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="fact-strip">
+          <div class="fact">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <span>Windows 10/11 x64</span>
+          </div>
+          <div class="fact">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 5.5v5.2c0 4.3-3 7.2-7 8.8-4-1.6-7-4.5-7-8.8V5.5L12 3Z"/><path d="m9 11.8 2.1 2.1 3.9-4.2"/></svg>
+            <span>Локальная служба Fwdtt.Service</span>
+          </div>
+          <div class="fact">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17V11M10 17V6M16 17v-8M22 17V4"/></svg>
+            <span>Реальные Ping, Download и Upload</span>
+          </div>
+          <div class="fact">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
+            <span>Открытый код на GitHub</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Возможности</span>
+          <h2>Всё необходимое для стабильного подключения</h2>
+          <p>Приложение показывает реальное состояние локальной службы и сети — без декоративных заглушек и выдуманных показателей.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 5.5v5.2c0 4.3-3 7.2-7 8.8-4-1.6-7-4.5-7-8.8V5.5L12 3Z"/><path d="m9 11.8 2.1 2.1 3.9-4.2"/></svg></div>
+            <h3>Подключение под контролем</h3>
+            <p>Проверка локальной службы Fwdtt.Service, понятные статусы, автопереподключение при обрыве и быстрый переход в Mini Mode.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg></div>
+            <h3>Реальные измерения</h3>
+            <p>Ping, Download и Upload выполняются по-настоящему. Если данных ещё нет, интерфейс честно показывает прочерк вместо выдуманных чисел.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg></div>
+            <h3>Статистика и графики</h3>
+            <p>История соединений, замеров скорости и трафика. График обновляется с выбранным интервалом — 1, 2 или 5 секунд.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="17" cy="17" r="2.5"/></svg></div>
+            <h3>Профили и настройки</h3>
+            <p>Управляйте профилями подключений в одном окне, переключайтесь между ними и настраивайте интерфейс под себя.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M8 21h8M12 18v3"/></svg></div>
+            <h3>Удобный интерфейс</h3>
+            <p>Тёмная и светлая темы, компактное меню и компактный режим окна — приложение удобно держать под рукой на любом экране.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></div>
+            <h3>Актуальные обновления</h3>
+            <p>Встроенный Update Center проверяет наличие новой версии и помогает установить обновление. Текущая версия — 22.0.0.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Как начать</span>
+          <h2>Три шага до подключения</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="step-num">1</div>
+            <h3>Скачайте установщик</h3>
+            <p>На странице загрузки доступны последние файлы релиза с официального GitHub-репозитория.</p>
+          </article>
+          <article class="step">
+            <div class="step-num">2</div>
+            <h3>Установите FWDTT</h3>
+            <p>Установщик размещает приложение и локальную службу Fwdtt.Service. Для установки в Program Files нужны права администратора.</p>
+          </article>
+          <article class="step">
+            <div class="step-num">3</div>
+            <h3>Добавьте профиль и подключитесь</h3>
+            <p>Укажите параметры подключения или профиль, выберите его в приложении и нажмите «Подключить». Статус и метрики появятся на главном экране.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="premium">
+      <div class="container premium-grid">
+        <div class="section-head">
+          <span class="eyebrow">FWDTT Premium</span>
+          <h2>Готовые конфигурации по подписке</h2>
+          <p>Один простой тариф: 250 ₽ за 30 дней. После успешной оплаты подписка активируется в личном кабинете, а персональная ссылка подписки и конфигурации появляются в разделе «Конфигурации».</p>
+          <ul class="check-list success">
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Персональная ссылка подписки с токеном</li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Конфигурации, подготовленные администратором сервиса</li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> История платежей и продление в личном кабинете</li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Без автосписаний: каждый платёж продлевает подписку на 30 дней</li>
+          </ul>
+        </div>
+        <div class="plan-card">
+          <h3>FWDTT Premium</h3>
+          <p class="plan-sub">Месячная подписка на конфигурации</p>
+          <div class="plan-price">250 <span class="currency">₽</span> <span class="period">/ 30 дней</span></div>
+          <p class="plan-note">Разовая оплата. Платёж проводит ЮKassa — карточные данные не попадают на сайт.</p>
+          <div class="stack-sm">
+            <a class="btn btn-primary btn-lg btn-block" href="/subscription">Оформить подписку</a>
+            <a class="btn btn-outline btn-block" href="/configs">Мои конфигурации</a>
+          </div>
+          <p class="plan-footnote">Если приём платежей ещё не подключён администратором, на странице подписки будет показано честное предупреждение — деньги не списываются.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>Остались вопросы?</h2>
+            <p>Загляните в раздел FAQ или напишите в поддержку — обращение сохранится, а мы ответим на указанный email.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-secondary" href="/faq">Читать FAQ</a>
+            <a class="btn btn-primary" href="/support">Написать в поддержку</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="FWDTT — на главную">
+            <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+            <span>FWDTT</span>
+          </a>
+          <p>Windows-клиент для защищённого подключения. Реальные измерения, история соединений и диагностика — без демонстрационных данных.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Продукт</h4>
+          <ul>
+            <li><a href="/download">Скачать</a></li>
+            <li><a href="/subscription">Подписка Premium</a></li>
+            <li><a href="/configs">Конфигурации</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Поддержка</h4>
+          <ul>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/support">Поддержка</a></li>
+            <li><a href="https://github.com/nikitazsaw/fWDTT" target="_blank" rel="noopener noreferrer">GitHub-репозиторий</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Аккаунт</h4>
+          <ul>
+            <li><a href="/login">Войти</a></li>
+            <li><a href="/login#register">Регистрация</a></li>
+            <li><a href="/account">Личный кабинет</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> FWDTT. Проект основан на открытых исходниках WDTT Plus и qWDTT (GPLv3).</span>
+        <span>Сделано для Windows 10/11 x64</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

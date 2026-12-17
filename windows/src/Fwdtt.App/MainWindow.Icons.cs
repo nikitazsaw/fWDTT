@@ -20,8 +20,11 @@ internal sealed partial class MainWindow
     private static string IconGlyph(string label) => label switch
     {
         "Меню" => "\uE700",
-        "Подключение" or "Данные подключения" => "\uE71B",
-        "Подключения" or "Профили" or "Мой профиль" or "Параметры профиля" or "Сохранённые настройки подключений" or "Управление профилем" => "\uE77B",
+        "Соединение" or "Подключение" or "CONNECTION" or "Данные подключения" => "\uE80F",
+        "Профили" or "Подключения" or "ПРОФИЛИ" or "Мой профиль" or "Параметры профиля" or "Сохранённые настройки подключений" or "Управление профилем" => "\uE77B",
+        "Аналитика" => "\uE9D2",
+        "Качество" or "Качество соединения" or "КАЧЕСТВО" => "\uE81D",
+        "История" or "ИСТОРИЯ" or "История подключений" or "История пинга" or "История скорости" or "История устройств и трафик" => "\uE81C",
         "Импорт и экспорт" or "Добавить подключение" or "С чего начать" or "Ссылка или файл подключения" or "Передать подключение" => "\uE8B5",
         "Доступ и хеши" => "\uE734",
         "Правила сети" or "Сеть" or "Маршрутизация" or "Правила VPN" or "Правила выбранного профиля" => "\uE8AB",
@@ -31,9 +34,9 @@ internal sealed partial class MainWindow
         "SSH-доступ" => "\uE756",
         "Резервные копии" or "Копии на сервере" => "\uE8B7",
         "Установка сервера" or "Установка и обновление" or "Обновления" => "\uE896",
-        "Диагностика" or "Мониторинг" or "Состояние подключения" or "Состояние и диагностика" or "Проверки и отчёты" => "\uE9D9",
-        "Логи" or "Журнал" or "Журнал подключения" or "Журнал событий" => "\uE8A5",
-        "Система" or "Параметры" => "\uE713",
+        "Диагностика" or "Мониторинг" or "Состояние подключения" or "Состояние и диагностика" or "Проверки и отчёты" or "Диагностика сервера" => "\uEBE8",
+        "Логи" or "ЛОГИ" or "Журнал" or "Журнал подключения" or "Журнал событий" => "\uE8A1",
+        "Система" or "Параметры" or "НАСТРОЙКИ" => "\uE713",
         "Доступ" or "Активировать" => "\uE73E",
         "Деактивировать" => "\uE711",
         "Отвязать устройство" => "\uE8EA",
@@ -42,8 +45,7 @@ internal sealed partial class MainWindow
         "Изменить срок" => "\uE787",
         "Изменить пароль" or "Изменить VK-хеши" => "\uE8D7",
         "Изменить порты" => "\uE968",
-        "Квота и скорость" or "Скорость и трафик" or "Замер скорости" or "Сетевой мониторинг" => "\uE9D9",
-        "История устройств и трафик" => "\uE81C",
+        "Квота и скорость" or "Скорость и трафик" or "Замер скорости" or "Сетевой мониторинг" or "Статистика трафика" or "ТРАФИК" => "\uE9D9",
         "Сведения о клиенте" => "\uE946",
         _ when label.StartsWith("Экспортировать") || label.StartsWith("Импортировать") => "\uE8B5",
         "Настройки" or "Оформление" or "Внешний вид" => "\uE713",
@@ -60,8 +62,8 @@ internal sealed partial class MainWindow
 
     private static Border IconTile(string label)
     {
-        var tile = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Background = (Brush)Application.Current.Resources["QwdttAccentSoftBrush"] };
-        var icon = new FontIcon { Glyph = IconGlyph(label), FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 18, IsTextScaleFactorEnabled = false, Foreground = (Brush)Application.Current.Resources["QwdttPrimaryBrush"] };
+        var tile = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(12), Background = (Brush)Application.Current.Resources["QwdttAccentSoftBrush"] };
+        var icon = new FontIcon { Glyph = IconGlyph(label), FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 17, IsTextScaleFactorEnabled = false, Foreground = (Brush)Application.Current.Resources["QwdttSecondaryAccentBrush"] };
         AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
         tile.Child = icon;
         return tile;

@@ -24,7 +24,7 @@ internal sealed partial class MainWindow
         var content = card.Child; card.Child = null;
         // Use native theme resources, including Windows high-contrast colors.
         // The tint sits below the content, so text and controls stay opaque.
-        Border Tint(string resource) => (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource " + resource + "}' Opacity='0.65' CornerRadius='9' Margin='-16' IsHitTestVisible='False' Visibility='Collapsed'/>");
+        Border Tint(string resource) => (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource " + resource + "}' Opacity='0.45' CornerRadius='0' Margin='-18,-16,-18,-18' IsHitTestVisible='False' Visibility='Collapsed'/>");
         var critical = Tint("SystemFillColorCriticalBackgroundBrush");
         var caution = Tint("SystemFillColorCautionBackgroundBrush");
         var layers = new Grid(); layers.Children.Add(critical); layers.Children.Add(caution); layers.Children.Add(content); card.Child = layers;

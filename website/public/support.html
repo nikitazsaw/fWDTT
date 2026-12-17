@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Поддержка — FWDTT</title>
+  <meta name="description" content="Поддержка FWDTT: опишите проблему с приложением, подключением или подпиской FWDTT Premium.">
+  <meta name="theme-color" content="#090910">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/support.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="FWDTT — на главную">
+        <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+        <span>FWDTT</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+        <a class="nav-link" href="/">Главная</a>
+        <a class="nav-link" href="/download">Скачать</a>
+        <a class="nav-link" href="/subscription">Подписка</a>
+        <a class="nav-link" href="/configs">Конфигурации</a>
+        <a class="nav-link" href="/faq">FAQ</a>
+        <a class="nav-link" href="/support" aria-current="page">Поддержка</a>
+      </nav>
+      <div class="header-auth" data-auth-slot>
+        <a class="btn btn-ghost btn-sm" href="/login">Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">Обратная связь</span>
+        <h1>Поддержка FWDTT</h1>
+        <p>Опишите проблему или вопрос — обращение сохранится, а ответ мы отправим на указанный email. Чем больше деталей, тем быстрее получится разобраться.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container support-grid">
+        <div class="card card-elevated">
+          <div class="card-head">
+            <div class="card-title-icon">
+              <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-5.1A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></div>
+              <div>
+                <h2>Новое обращение</h2>
+                <p>Все поля обязательны</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert" id="support-alert" role="alert" hidden></div>
+
+          <form class="form-grid" id="support-form" novalidate>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="support-name">Имя</label>
+                <input class="input" id="support-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" maxlength="100" required>
+              </div>
+              <div class="field">
+                <label for="support-email">Email для ответа</label>
+                <input class="input" id="support-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="254" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="support-subject">Тема</label>
+              <input class="input" id="support-subject" name="subject" type="text" placeholder="Например: не подключается профиль" maxlength="150" required>
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label for="support-message">Сообщение</label>
+                <span class="field-hint" id="support-message-count">0 / 5000</span>
+              </div>
+              <textarea class="textarea" id="support-message" name="message" placeholder="Версия приложения, текст ошибки, что уже пробовали сделать…" maxlength="5000" required></textarea>
+              <p class="field-hint">Не отправляйте пароли, ключи и другие секретные данные.</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary btn-lg" id="support-submit" type="submit">Отправить обращение</button>
+              <a class="btn btn-ghost" href="/faq">Сначала заглянуть в FAQ</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card side-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6.5 2.5L12 20l9-16Z"/><path d="m9.5 13.5 4.5-4.5"/></svg></div>
+            <div>
+              <h3>Telegram</h3>
+              <p id="telegram-note">Публичная ссылка на поддержку в Telegram пока не настроена администратором.</p>
+            </div>
+            <a class="btn btn-secondary" id="telegram-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" hidden>Написать в Telegram</a>
+          </div>
+
+          <div class="card side-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.8h.01"/></svg></div>
+            <div>
+              <h3>Что приложить к обращению</h3>
+              <ul class="check-list">
+                <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Версию приложения (актуальная — 22.0.0) и версию Windows</li>
+                <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Текст ошибки или описание шагов до её появления</li>
+                <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Для вопросов об оплате — дату, сумму и статус платежа из личного кабинета</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card side-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></div>
+            <div>
+              <h3>Что будет дальше</h3>
+              <p>Обращение сохраняется на сервере и получает номер. Ответ отправляется на email, указанный в форме. Если у вас есть аккаунт, войдите перед отправкой — обращение привяжется к профилю.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="FWDTT — на главную">
+            <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+            <span>FWDTT</span>
+          </a>
+          <p>Windows-клиент для защищённого подключения. Реальные измерения, история соединений и диагностика — без демонстрационных данных.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Продукт</h4>
+          <ul>
+            <li><a href="/download">Скачать</a></li>
+            <li><a href="/subscription">Подписка Premium</a></li>
+            <li><a href="/configs">Конфигурации</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Поддержка</h4>
+          <ul>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/support">Поддержка</a></li>
+            <li><a href="https://github.com/nikitazsaw/fWDTT" target="_blank" rel="noopener noreferrer">GitHub-репозиторий</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Аккаунт</h4>
+          <ul>
+            <li><a href="/login">Войти</a></li>
+            <li><a href="/login#register">Регистрация</a></li>
+            <li><a href="/account">Личный кабинет</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> FWDTT. Проект основан на открытых исходниках WDTT Plus и qWDTT (GPLv3).</span>
+        <span>Сделано для Windows 10/11 x64</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

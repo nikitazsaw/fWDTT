@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FWDTT">
+  <defs>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a23c8"/>
+      <stop offset="1" stop-color="#190d45"/>
+    </linearGradient>
+    <linearGradient id="shieldStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c7a6ff"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4.5 55.5 12.5v17.2c0 14.3-10.1 24-23.5 29.3C18.6 53.7 8.5 44 8.5 29.7V12.5L32 4.5Z"
+        fill="url(#shieldFill)" stroke="url(#shieldStroke)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M35.6 14.5 21 35.4h9.2l-2.1 14.2 15-22.2h-9.5l2-12.9Z" fill="#f4efff"/>
+</svg>

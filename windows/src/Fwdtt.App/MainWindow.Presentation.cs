@@ -21,7 +21,7 @@ internal sealed partial class MainWindow
                     var row = new Grid { ColumnSpacing = 12 };
                     row.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
                     row.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) });
-                    var badge = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource SubtleFillColorSecondaryBrush}' CornerRadius='13' Width='26' Height='26' VerticalAlignment='Top'/>");
+                    var badge = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource SubtleFillColorSecondaryBrush}' CornerRadius='2' Width='26' Height='26' VerticalAlignment='Top'/>");
                     badge.Child = new TextBlock { Text = step.Groups[1].Value, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                         FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
                     var text = Paragraph(step.Groups[2].Value); Grid.SetColumn(text, 1);

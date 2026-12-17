@@ -1,0 +1,15 @@
+{
+  "name": "fwdtt-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FWDTT Premium — официальный сайт, личный кабинет, оплата и персональные подписки",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.js"
+  }
+}

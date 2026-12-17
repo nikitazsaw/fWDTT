@@ -48,7 +48,7 @@ internal sealed partial class MainWindow
     private void RefreshProfileNavigation(bool managedProfile)
     {
         var presentation = (managedProfile, false, profiles.Profiles[profiles.SelectedSlot].Server != null);
-        if (navigationPresentation == presentation || connectionsNavigation == null || serverNavigation == null || routingNavigation == null || diagnosticsNavigation == null) return;
+        if (navigationPresentation == presentation || connectionsNavigation == null || serverNavigation == null) return;
         navigationPresentation = presentation;
         bool owner = !managedProfile && presentation.Item3;
         bool previous = navigating; navigating = true;
@@ -56,8 +56,10 @@ internal sealed partial class MainWindow
         {
             serverNavigation.Visibility = owner ? Visibility.Visible : Visibility.Collapsed;
             if (!owner) serverNavigation.IsExpanded = false;
-            connectionsNavigation.Content = managedProfile ? "Мой профиль" : "Профили";
-            Help(connectionsNavigation, managedProfile ? "Настройки подключения по выданной ссылке. Для включения VPN и следующего шага откройте «Подключение»." : "Профили подключений: параметры, ВК-хеши и восстановление доступа.");
+            connectionsNavigation.Content = "Профили";
+            Help(connectionsNavigation, managedProfile
+                ? "Профили подключений по выданной ссылке. Параметры, импорт и доступ к хешам."
+                : "Профили подключений: параметры, импорт, ВК-хеши, восстановление доступа и сервер.");
             if (destinations.TryGetValue("Доступ и хеши", out var hashes)) hashes.Visibility = managedProfile ? Visibility.Visible : Visibility.Collapsed;
             if (destinations.TryGetValue("Диагностика сервера", out var serverDiagnostics)) serverDiagnostics.Visibility = owner ? Visibility.Visible : Visibility.Collapsed;
             navigation.SelectedItem = destinations.GetValueOrDefault(currentSection);
@@ -74,6 +76,7 @@ internal sealed partial class MainWindow
     private string VisibleSection(string section)
     {
         var profile = profiles.Profiles[profiles.SelectedSlot];
-        return InterfaceNavigation.VisibleSection(section, false, profile.Managed, profile.Server != null);
+        bool owner = !profile.Managed && profile.Server != null;
+        return InterfaceNavigation.VisibleSection(section, owner, profile.Managed, profile.Server != null);
     }
 }

@@ -1,11 +1,11 @@
-using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
 namespace Fwdtt.App;
 
-// FWDTT Plus 3.0 — Deep Premium + Windows Fluent + Rich Glassmorphism
-// Unified design tokens for the entire application.
+// FWDTT Plus — Premium Dark / Purple design system.
+// All palettes resolve to the same violet identity; legacy palette names are
+// kept so existing preference values stay readable.
 internal static class QwdttTheme
 {
     internal const string Indigo = "indigo";
@@ -15,48 +15,41 @@ internal static class QwdttTheme
     internal static void Apply(ElementTheme theme, string palette)
     {
         bool light = theme == ElementTheme.Light;
-        var accent = Accent(palette, light);
         var scheme = light
             ? new Scheme(
-                Background: "#F5F3FA",
+                Background: "#F4F1FA",
                 Sidebar: "#FFFFFF",
                 PrimarySurface: "#FFFFFF",
-                SecondarySurface: "#EDEBF3",
-                ElevatedSurface: "#E5E2ED",
-                PrimaryAccent: accent.Primary,
-                SecondaryAccent: accent.Secondary,
-                DownloadAccent: "#3AB888",
-                UploadAccent: "#9B6AE8",
-                Success: "#3AB888",
-                Warning: "#E8A838",
-                Error: "#E05555",
-                PrimaryText: "#1A181F",
-                SecondaryText: "#75707D",
-                Outline: "#C8C3D4",
-                OutlineVariant: "#E0DBE8",
-                GlassBackground: "#FFFFFFFF",
-                GlassStroke: "#0000001A",
-                GlassHighlight: "#FFFFFF80")
+                SecondarySurface: "#F0ECF8",
+                ElevatedSurface: "#E7E0F5",
+                PrimaryAccent: "#7C3AED",
+                SecondaryAccent: "#A678FF",
+                DownloadAccent: "#1FAE82",
+                UploadAccent: "#8B5CF6",
+                Success: "#1FAE82",
+                Warning: "#C98A20",
+                Error: "#DC4759",
+                PrimaryText: "#181326",
+                SecondaryText: "#706B80",
+                Outline: "#C9C2DB",
+                OutlineVariant: "#E3DDF0")
             : new Scheme(
-                Background: "#101015",
-                Sidebar: "#17171F",
-                PrimarySurface: "#20202A",
-                SecondarySurface: "#292935",
-                ElevatedSurface: "#302F3C",
-                PrimaryAccent: accent.Primary,
-                SecondaryAccent: accent.Secondary,
-                DownloadAccent: "#42D6A0",
-                UploadAccent: "#A77AF5",
-                Success: "#42D69B",
-                Warning: "#F2B84B",
-                Error: "#EF6262",
-                PrimaryText: "#F4F2F8",
-                SecondaryText: "#A7A2B0",
-                Outline: "#3D3C48",
-                OutlineVariant: "#2E2D38",
-                GlassBackground: "#1A1A24CC",
-                GlassStroke: "#FFFFFF1A",
-                GlassHighlight: "#FFFFFF14");
+                Background: "#090910",
+                Sidebar: "#0D0D17",
+                PrimarySurface: "#11111B",
+                SecondarySurface: "#171724",
+                ElevatedSurface: "#1E1E30",
+                PrimaryAccent: "#914FFF",
+                SecondaryAccent: "#B18AFF",
+                DownloadAccent: "#43D6A5",
+                UploadAccent: "#B18AFF",
+                Success: "#43D6A5",
+                Warning: "#F5B955",
+                Error: "#FF6474",
+                PrimaryText: "#F5F2FF",
+                SecondaryText: "#9994AA",
+                Outline: "#3B3852",
+                OutlineVariant: "#242438");
 
         SetBrush("QwdttAppBackgroundBrush", scheme.Background);
         SetBrush("QwdttAppSurfaceBrush", scheme.Sidebar);
@@ -74,29 +67,91 @@ internal static class QwdttTheme
         SetBrush("QwdttTextSecondaryBrush", scheme.SecondaryText);
         SetBrush("QwdttOutlineBrush", scheme.Outline);
         SetBrush("QwdttOutlineVariantBrush", scheme.OutlineVariant);
-        SetBrush("QwdttGlassBackgroundBrush", scheme.GlassBackground);
-        SetBrush("QwdttGlassStrokeBrush", scheme.GlassStroke);
-        SetBrush("QwdttGlassHighlightBrush", scheme.GlassHighlight);
 
         SetBrush("QwdttCardBrush", scheme.PrimarySurface);
-        SetBrush("QwdttCardStrokeBrush", scheme.OutlineVariant);
-        SetBrush("QwdttAppSurfaceVariantBrush", light ? "#E9E6F0" : "#24242E");
+        SetBrush("QwdttCardStrokeBrush", light ? "#E3DDF0" : "#25253A");
+        SetBrush("QwdttAppSurfaceVariantBrush", light ? "#EFEBF8" : "#171724");
         SetBrush("QwdttPrimaryBrush", scheme.PrimaryAccent);
-        SetBrush("QwdttOnPrimaryBrush", light ? "#FFFFFF" : "#F4F2F8");
-        SetBrush("QwdttPrimaryContainerBrush", light ? accent.Soft : $"#3A2340");
-        SetBrush("QwdttOnPrimaryContainerBrush", light ? "#24134A" : "#F4F2F8");
-        SetBrush("QwdttSecondaryContainerBrush", light ? accent.Soft : $"#3A2340");
-        SetBrush("QwdttOnSecondaryContainerBrush", light ? "#24134A" : "#F4F2F8");
+        SetBrush("QwdttOnPrimaryBrush", "#FFFFFF");
+        SetBrush("QwdttPrimaryContainerBrush", light ? "#F0E7FF" : "#1B1630");
+        SetBrush("QwdttOnPrimaryContainerBrush", light ? "#24134A" : "#F5F2FF");
+        SetBrush("QwdttSecondaryContainerBrush", light ? "#EDE5FF" : "#241C3D");
+        SetBrush("QwdttOnSecondaryContainerBrush", light ? "#24134A" : "#F5F2FF");
         SetBrush("QwdttSecondaryBrush", scheme.SecondaryAccent);
-        SetBrush("QwdttSuccessSoftBrush", light ? "#E0F7EC" : "#173B30");
+        SetBrush("QwdttSuccessSoftBrush", light ? "#DDF7EC" : "#14362F");
         SetBrush("QwdttWarningSoftBrush", light ? "#FDF2DA" : "#3B2F17");
-        SetBrush("QwdttErrorSoftBrush", light ? "#FBE3E5" : "#3D2024");
-        SetBrush("QwdttAccentSoftBrush", light ? accent.Soft : "#2A2340");
+        SetBrush("QwdttErrorSoftBrush", light ? "#FBE3E5" : "#3D1F2A");
+        SetBrush("QwdttAccentSoftBrush", light ? "#EDE5FF" : "#251C42");
+
+        if (light)
+        {
+            SetGradient("QwdttAccentGradientBrush", ("#7C3AED", 0), ("#7C3AED", 0.5), ("#7C3AED", 1));
+            SetGradient("QwdttButtonGradientBrush", ("#7C3AED", 0), ("#7C3AED", 0.5), ("#7C3AED", 1));
+            SetBrush("QwdttSidebarCardBrush", "#FFFFFF");
+            SetBrush("QwdttSidebarCardStrokeBrush", "#E3DDF0");
+            SetBrush("QwdttTopBarBrush", "#F4F1FA");
+            SetBrush("QwdttMapLandBrush", "#D9CCF7");
+            SetBrush("QwdttMapLandEdgeBrush", "#B8A4E8");
+            SetBrush("QwdttWorldGradientBrush", "#EFE6FF");
+            SetBrush("QwdttGlassGradientBrush", "#F7F2FF");
+            SetBrush("QwdttHeroGradientBrush", "#FFFFFF");
+            SetBrush("QwdttSidebarGradientBrush", "#FFFFFF");
+        }
+        else
+        {
+            SetGradient("QwdttAccentGradientBrush", ("#AE83FF", 0), ("#8F5AFF", 0.5), ("#7539EE", 1));
+            SetGradient("QwdttButtonGradientBrush", ("#9454FB", 0), ("#8949FA", 0.5), ("#7E42FA", 1));
+            SetGradient("QwdttSidebarCardBrush", ("#12111E", 0), ("#0E0E18", 0.55), ("#0B0B13", 1));
+            SetBrush("QwdttSidebarCardStrokeBrush", "#211F37");
+            SetBrush("QwdttTopBarBrush", "#090910");
+            SetBrush("QwdttMapLandBrush", "#2E2358");
+            SetBrush("QwdttMapLandEdgeBrush", "#4A3A85");
+            SetGradient("QwdttWorldGradientBrush", ("#1B1236", 0), ("#120E26", 1));
+            SetGradient("QwdttGlassGradientBrush", ("#F00C0A1E", 0), ("#F30A0818", 1));
+            SetBrush("QwdttVersionCardBrush", "#0E0D1C");
+            SetBrush("QwdttVersionCardStrokeBrush", "#141227");
+        }
+
+        if (light)
+        {
+            SetBrush("QwdttVersionCardBrush", "#F0ECF8");
+            SetBrush("QwdttVersionCardStrokeBrush", "#E3DDF0");
+            SetBrush("QwdttLegendUploadBrush", "#7C3AED");
+        }
+        else
+        {
+            SetBrush("QwdttLegendUploadBrush", "#7A3BFF");
+        }
 
         SetBrush("ApplicationPageBackgroundThemeBrush", scheme.Background);
-        SetBrush("NavigationViewDefaultPaneBackground", scheme.Sidebar);
-        SetBrush("NavigationViewExpandedPaneBackground", scheme.Sidebar);
-        SetBrush("NavigationViewContentBackground", scheme.Background);
+        SetBrush("NavigationViewDefaultPaneBackground", Microsoft.UI.Colors.Transparent);
+        SetBrush("NavigationViewExpandedPaneBackground", Microsoft.UI.Colors.Transparent);
+        SetBrush("NavigationViewContentBackground", Microsoft.UI.Colors.Transparent);
+        SetBrush("NavigationViewItemBackground", Microsoft.UI.Colors.Transparent);
+        SetBrush("NavigationViewItemBackgroundPointerOver", Color(0x16, 0xB1, 0x8A, 0xFF));
+        SetBrush("NavigationViewItemBackgroundPressed", Color(0x28, 0x91, 0x4F, 0xFF));
+        SetBrush("NavigationViewItemForeground", light ? scheme.SecondaryText : "#C2BED6");
+        SetBrush("NavigationViewItemForegroundPointerOver", scheme.PrimaryText);
+        SetBrush("NavigationViewItemForegroundPressed", scheme.PrimaryText);
+        SetBrush("NavigationViewItemForegroundSelected", "#FFFFFF");
+        SetBrush("NavigationViewItemForegroundSelectedPointerOver", "#FFFFFF");
+        SetBrush("NavigationViewItemForegroundSelectedPressed", "#FFFFFF");
+        SetBrush("NavigationViewItemIconForeground", light ? scheme.PrimaryAccent : "#A56BFA");
+        SetBrush("NavigationViewItemIconForegroundPointerOver", light ? scheme.PrimaryAccent : "#C9A8FF");
+        SetBrush("NavigationViewItemIconForegroundPressed", light ? scheme.PrimaryAccent : "#C9A8FF");
+        SetBrush("NavigationViewItemIconForegroundSelected", "#FFFFFF");
+        SetBrush("NavigationViewItemIconForegroundSelectedPointerOver", "#FFFFFF");
+        SetBrush("NavigationViewItemIconForegroundSelectedPressed", "#FFFFFF");
+        SetBrush("QwdttTopFieldBrush", light ? "#F0ECF8" : "#0F0E1B");
+        SetBrush("QwdttTopFieldStrokeBrush", light ? "#E3DDF0" : "#1E1C33");
+        SetBrush("QwdttGlassLabelBrush", light ? "#5C5770" : "#C8C3DC");
+        SetGradient("QwdttGraphTabPillBrush", light ? ("#EFE7FF", 0d) : ("#151033", 0d), light ? ("#E1D4FF", 1d) : ("#241650", 1d));
+        SetGradient("QwdttMapLandGradientBrush",
+            ("#DDD2FA", 0), ("#D3C6F7", 0.32), ("#CDBFF5", 0.55), ("#C4B4F1", 0.8), ("#B9A8EC", 1));
+        if (!light)
+            SetGradient("QwdttMapLandGradientBrush",
+                ("#201650", 0), ("#181040", 0.32), ("#150E38", 0.55), ("#0E0A25", 0.8), ("#090714", 1));
+        SetBrush("NavigationViewSelectionIndicatorForeground", scheme.SecondaryAccent);
         SetBrush("CardBackgroundFillColorDefaultBrush", scheme.PrimarySurface);
         SetBrush("CardStrokeColorDefaultBrush", scheme.OutlineVariant);
         SetBrush("LayerFillColorDefaultBrush", scheme.PrimarySurface);
@@ -104,25 +159,19 @@ internal static class QwdttTheme
         SetBrush("SolidBackgroundFillColorBaseBrush", scheme.Background);
         SetBrush("SolidBackgroundFillColorSecondaryBrush", scheme.PrimarySurface);
         SetBrush("SolidBackgroundFillColorTertiaryBrush", scheme.SecondarySurface);
-        SetBrush("OptionalActionCardBackgroundBrush", light ? accent.Soft : "#2A2340");
+        SetBrush("OptionalActionCardBackgroundBrush", light ? "#F0E7FF" : "#1B1630");
         SetBrush("OptionalActionCardBorderBrush", scheme.OutlineVariant);
 
         SetBrush("AccentFillColorDefaultBrush", scheme.PrimaryAccent);
         SetBrush("AccentFillColorSecondaryBrush", scheme.PrimaryAccent);
         SetBrush("AccentFillColorTertiaryBrush", scheme.PrimaryAccent);
         SetBrush("AccentFillColorDisabledBrush", scheme.SecondarySurface);
-        SetBrush("AccentTextFillColorPrimaryBrush", light ? "#FFFFFF" : "#F4F2F8");
-        SetBrush("AccentTextFillColorSecondaryBrush", light ? "#FFFFFF" : "#F4F2F8");
+        SetBrush("AccentTextFillColorPrimaryBrush", "#FFFFFF");
+        SetBrush("AccentTextFillColorSecondaryBrush", "#FFFFFF");
         SetBrush("AccentTextFillColorDisabledBrush", scheme.SecondaryText);
-        SetBrush("NavigationViewSelectionIndicatorForeground", scheme.PrimaryAccent);
     }
 
-    private static (string Primary, string Secondary, string Soft) Accent(string palette, bool light) => palette switch
-    {
-        Espresso => light ? ("#B026C4", "#7C3AED", "#FBE7FE") : ("#E85BEF", "#9565F5", "#3A2340"),
-        Forest => light ? ("#0F9D6E", "#0284C7", "#DDF7EC") : ("#42D69B", "#38BDF8", "#173B33"),
-        _ => light ? ("#7C3AED", "#C026D3", "#EDE5FF") : ("#9565F5", "#E85BEF", "#2A2340")
-    };
+    private static Windows.UI.Color Color(byte a, byte r, byte g, byte b) => Windows.UI.Color.FromArgb(a, r, g, b);
 
     private static void SetBrush(string key, string hex)
     {
@@ -133,9 +182,42 @@ internal static class QwdttTheme
             Application.Current.Resources[key] = new SolidColorBrush(color);
     }
 
+    private static void SetBrush(string key, Windows.UI.Color color)
+    {
+        if (Application.Current.Resources[key] is SolidColorBrush existing)
+            existing.Color = color;
+        else
+            Application.Current.Resources[key] = new SolidColorBrush(color);
+    }
+
+    private static void SetGradient(string key, params (string Hex, double Offset)[] stops)
+    {
+        if (Application.Current.Resources[key] is LinearGradientBrush existing)
+        {
+            if (existing.GradientStops.Count == stops.Length)
+            {
+                for (int i = 0; i < stops.Length; i++)
+                {
+                    existing.GradientStops[i].Color = Parse(stops[i].Hex);
+                    existing.GradientStops[i].Offset = stops[i].Offset;
+                }
+                return;
+            }
+        }
+        var brush = new LinearGradientBrush { StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(1, 1) };
+        foreach (var (hex, offset) in stops) brush.GradientStops.Add(new GradientStop { Color = Parse(hex), Offset = offset });
+        Application.Current.Resources[key] = brush;
+    }
+
     internal static Windows.UI.Color Parse(string hex)
     {
         hex = hex.TrimStart('#');
+        if (hex.Length == 8)
+            return Windows.UI.Color.FromArgb(
+                Convert.ToByte(hex.Substring(0, 2), 16),
+                Convert.ToByte(hex.Substring(2, 2), 16),
+                Convert.ToByte(hex.Substring(4, 2), 16),
+                Convert.ToByte(hex.Substring(6, 2), 16));
         return Windows.UI.Color.FromArgb(255,
             Convert.ToByte(hex.Substring(0, 2), 16),
             Convert.ToByte(hex.Substring(2, 2), 16),
@@ -158,8 +240,5 @@ internal static class QwdttTheme
         string PrimaryText,
         string SecondaryText,
         string Outline,
-        string OutlineVariant,
-        string GlassBackground,
-        string GlassStroke,
-        string GlassHighlight);
+        string OutlineVariant);
 }

@@ -39,7 +39,7 @@ internal sealed partial class MainWindow
                     <ColumnDefinition Width="90"/>
                   </Grid.ColumnDefinitions>
                   <TextBlock Text="{Binding Created}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTipService.ToolTip="{Binding Id}"/>
-                  <Border Grid.Column="1" Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="6" Padding="8,4" HorizontalAlignment="Left" VerticalAlignment="Center">
+                  <Border Grid.Column="1" Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="2" Padding="8,4" HorizontalAlignment="Left" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Status}"/>
                   </Border>
                   <TextBlock Grid.Column="2" Text="{Binding Size}" VerticalAlignment="Center" HorizontalAlignment="Right"/>

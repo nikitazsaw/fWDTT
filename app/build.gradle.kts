@@ -1,8 +1,17 @@
 import java.io.File
+import java.nio.file.Files
 import java.util.Properties
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
 abstract class VerifyReleaseConfiguration : DefaultTask() {
@@ -39,6 +48,207 @@ abstract class VerifyReleaseConfiguration : DefaultTask() {
             "The local release audit is required but unavailable."
         }
     }
+}
+
+abstract class VerifyProtocolCoreLibraries : DefaultTask() {
+    @get:Input
+    abstract val protocolCoresPath: Property<String>
+
+    @get:Input
+    abstract val supportedAbis: ListProperty<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val protocolCoreFiles: ConfigurableFileCollection
+
+    @TaskAction
+    fun verify() {
+        val root = File(protocolCoresPath.get())
+        val layoutFile = root.resolve("layout.json")
+        if (!layoutFile.isFile) {
+            logger.lifecycle("No protocol_cores/layout.json; skipping protocol core verification.")
+            return
+        }
+
+        val abiDirs = supportedAbis.get().toSet()
+        val json = groovy.json.JsonSlurper().parse(layoutFile) as? Map<*, *>
+            ?: throw GradleException("Invalid protocol core layout")
+        val libraries = json["libraries"] as? List<*> ?: emptyList<Any>()
+        val namesByAbi = abiDirs.associateWith { mutableSetOf<String>() }
+        val seen = mutableSetOf<String>()
+
+        for (entry in libraries) {
+            val library = entry as? Map<*, *>
+                ?: throw GradleException("Invalid protocol core entry")
+            val abi = library["abi"] as? String ?: continue
+            val name = library["name"] as? String ?: continue
+            val relative = library["relative"] as? String ?: continue
+            if (abi !in abiDirs) continue
+
+            if (!root.resolve(relative).isFile) {
+                throw GradleException("Protocol core missing for $abi: $relative")
+            }
+            namesByAbi.getValue(abi).add(name)
+            seen += "$abi/$name"
+        }
+
+        for ((abi, names) in namesByAbi) {
+            for (name in names) {
+                if (!root.resolve("lib/$abi/$name").isFile) {
+                    throw GradleException("Protocol core $name not packaged for $abi")
+                }
+            }
+        }
+        logger.lifecycle("Protocol cores verified: ${seen.size}")
+    }
+}
+
+abstract class VerifyVersionSynchronization : DefaultTask() {
+    @get:Input
+    abstract val repositoryPath: Property<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val versionFiles: ConfigurableFileCollection
+
+    @TaskAction
+    fun verify() {
+        val root = File(repositoryPath.get())
+        val contract = root.resolve("server-installer/compatibility-contract.env")
+        if (!contract.isFile || Files.isSymbolicLink(contract.toPath())) {
+            throw GradleException("FAIL: синхронизация версий: нет канонического контракта")
+        }
+
+        fun capture(file: File, regex: Regex, label: String): String {
+            val matches = file.readLines(Charsets.UTF_8).mapNotNull { regex.matchEntire(it)?.groupValues?.get(1) }
+            if (matches.size != 1) {
+                throw GradleException("FAIL: синхронизация версий: не удалось прочитать $label")
+            }
+            return matches.single()
+        }
+
+        fun requireMatch(condition: Boolean, message: String) {
+            if (!condition) throw GradleException("FAIL: синхронизация версий: $message")
+        }
+
+        val serverVersion = capture(contract, Regex("WDTT_SERVER_VERSION=\"([0-9]+)\""), "WDTT_SERVER_VERSION")
+        val androidBuild = root.resolve("app/build.gradle.kts")
+        val appVersion = capture(androidBuild, Regex("\\s*val\\s+appVersionName\\s*=\\s*\"([0-9]+)\"\\s*"), "appVersionName")
+        val appCode = capture(androidBuild, Regex("\\s*val\\s+appVersionCode\\s*=\\s*([0-9]+)\\s*"), "appVersionCode")
+        val androidCode = capture(androidBuild, Regex("\\s*versionCode\\s*=\\s*([0-9]+)\\s*"), "Android versionCode")
+        requireMatch(appVersion == serverVersion, "appVersionName=$appVersion, сервер=$serverVersion")
+        requireMatch(appCode == serverVersion, "appVersionCode=$appCode, сервер=$serverVersion")
+        requireMatch(androidCode == appCode, "Android versionCode=$androidCode, appVersionCode=$appCode")
+
+        val server = root.resolve("server.go").readText(Charsets.UTF_8)
+        requireMatch(
+            Regex("wdttServerVersion\\s*=\\s*\"${Regex.escape(serverVersion)}\"").containsMatchIn(server),
+            "server.go не соответствует версии $serverVersion"
+        )
+        val deploy = root.resolve("app/src/main/assets/deploy.sh").readLines(Charsets.UTF_8)
+        requireMatch("readonly WDTT_SERVER_VERSION=\"$serverVersion\"" in deploy, "Android-установщик не соответствует версии $serverVersion")
+
+        val installerFile = root.resolve("server-installer/install.sh")
+        val installer = installerFile.readLines(Charsets.UTF_8)
+        requireMatch("readonly SUPPORTED_SERVER_VERSION=\"$serverVersion\"" in installer, "ручной установщик не соответствует версии $serverVersion")
+        requireMatch(
+            "internal const val SERVER_UPDATE_TARGET_VERSION = $serverVersion" in
+                root.resolve("app/src/main/java/com/wdtt/plus/ui/ServerUpdateSafety.kt").readLines(Charsets.UTF_8),
+            "защита Android-деплоя не соответствует версии $serverVersion"
+        )
+        requireMatch(
+            "    public const int ServerVersion = $serverVersion;" in
+                root.resolve("windows/src/Fwdtt.Admin/ServerDeploy.cs").readLines(Charsets.UTF_8),
+            "Windows-деплой не соответствует версии $serverVersion"
+        )
+
+        val installerVersion = capture(installerFile, Regex("readonly INSTALLER_VERSION=\"([0-9]+\\.[0-9]+\\.[0-9]+)\""), "версию ручного установщика")
+        val readmeIntro = root.resolve("server-installer/README.md").readLines(Charsets.UTF_8).take(16).joinToString("\n")
+        requireMatch("`wdtt-server` версии `$serverVersion`" in readmeIntro, "инструкция ручной установки указывает другую версию сервера")
+        requireMatch("автономный установщик `$installerVersion`" in readmeIntro, "инструкция ручной установки указывает другую версию скрипта")
+        val bundleName = "FWDTT-server-v${serverVersion}-installer-${installerVersion}-linux-amd64.tar.gz"
+        val readme = root.resolve("server-installer/README.md").readLines(Charsets.UTF_8)
+        requireMatch(bundleName in readme, "имя серверного архива в инструкции не соответствует выпуску")
+        requireMatch("$bundleName.sha256" in readme, "имя контрольной суммы в инструкции не соответствует выпуску")
+
+        val changelogVersion = root.resolve("CHANGELOG.md").useLines(Charsets.UTF_8) { lines ->
+            lines.mapNotNull { Regex("^## v([0-9]+).*").matchEntire(it)?.groupValues?.get(1) }.firstOrNull()
+        }
+        requireMatch(changelogVersion == serverVersion, "верхняя версия CHANGELOG=$changelogVersion, ожидается $serverVersion")
+        logger.lifecycle("Совместимость версий подтверждена: приложение и сервер v$serverVersion, ручной установщик $installerVersion.")
+    }
+}
+
+abstract class BuildAndroidNativeClient : DefaultTask() {
+    @get:Input
+    abstract val goClientPath: Property<String>
+
+    @get:Input
+    abstract val androidSdkPath: Property<String>
+
+    @get:Input
+    abstract val ndkHostTags: ListProperty<String>
+
+    @get:Input
+    abstract val compilerSuffix: Property<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val goSources: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val nativeLibrariesDirectory: DirectoryProperty
+
+    @TaskAction
+    fun build() {
+        val sdk = androidSdkPath.get().takeIf(String::isNotBlank)?.let(::File)
+            ?: throw GradleException("Android SDK not found. Set sdk.dir in local.properties or ANDROID_HOME.")
+        val ndkRoot = sdk.resolve("ndk")
+        val ndk = ndkRoot.listFiles()?.filter(File::isDirectory)?.maxByOrNull { versionKey(it.name) }
+            ?: throw GradleException("Android NDK not found under ${ndkRoot.absolutePath}.")
+        val host = ndkHostTags.get().firstOrNull { tag ->
+            val bin = ndk.resolve("toolchains/llvm/prebuilt/$tag/bin")
+            bin.resolve("clang.exe").isFile || bin.resolve("clang").isFile
+        } ?: throw GradleException("No usable NDK host toolchain found under ${ndk.absolutePath}.")
+        val bin = ndk.resolve("toolchains/llvm/prebuilt/$host/bin")
+        val outputRoot = nativeLibrariesDirectory.get().asFile
+        val suffix = compilerSuffix.get()
+
+        val targets = listOf(
+            Triple("arm64-v8a", "arm64", "aarch64-linux-android29-clang"),
+            Triple("armeabi-v7a", "arm", "armv7a-linux-androideabi29-clang"),
+            Triple("x86_64", "amd64", "x86_64-linux-android29-clang")
+        )
+        for ((abi, goArch, compilerName) in targets) {
+            val compiler = bin.resolve("$compilerName$suffix")
+            if (!compiler.isFile) throw GradleException("Android NDK compiler missing for $abi: ${compiler.absolutePath}")
+            val output = outputRoot.resolve("$abi/libclient.so")
+            if (!output.parentFile.isDirectory && !output.parentFile.mkdirs()) {
+                throw GradleException("Could not create native output directory: ${output.parentFile}")
+            }
+
+            val command = listOf(
+                "go", "build", "-buildvcs=false", "-trimpath",
+                "-ldflags=-s -w -checklinkname=0 -linkmode=external -extldflags=-Wl,-z,max-page-size=16384",
+                "-buildmode=pie", "-o", output.absolutePath, "."
+            )
+            val process = ProcessBuilder(command)
+                .directory(File(goClientPath.get()))
+                .inheritIO()
+            process.environment().apply {
+                put("GOOS", "android")
+                put("GOARCH", goArch)
+                put("CGO_ENABLED", "1")
+                put("CC", compiler.absolutePath)
+                if (abi == "armeabi-v7a") put("GOARM", "7") else remove("GOARM")
+            }
+            val exitCode = process.start().waitFor()
+            if (exitCode != 0) throw GradleException("Go Android native build failed for $abi (exit $exitCode).")
+        }
+    }
+
+    private fun versionKey(value: String): String =
+        Regex("[0-9]+").findAll(value).joinToString("") { it.value.padStart(10, '0') }
 }
 
 plugins {
@@ -227,118 +437,64 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     dependsOn(verifyReleaseConfiguration)
 }
 
+tasks.withType<Test>().configureEach {
+    maxParallelForks = 2
+}
+
 val goClientDir = rootProject.layout.projectDirectory.dir("go_client")
 val jniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
 val serverAssetFile = layout.projectDirectory.file("src/main/assets/server")
 val protocolCoresRoot = rootProject.layout.projectDirectory.dir("protocol_cores")
 val protocolCoreAbiDirs = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
-val protocolCoreLayoutFile = protocolCoresRoot.file("layout.json").asFile
-val protocolCoreLibraries = mutableMapOf<String, MutableSet<String>>()
-tasks.register("syncProtocolCoreLibraries") {
+tasks.register<VerifyProtocolCoreLibraries>("syncProtocolCoreLibraries") {
     group = "build"
     description = "Verifies protocol_cores/layout.json libraries exist for every ABI used by the tunnel service."
-    val layoutFile = protocolCoreLayoutFile
-    val abiDirs = protocolCoreAbiDirs
-    inputs.files(provider { if (layoutFile.isFile) listOf(layoutFile) else emptyList() })
-    doLast {
-        if (!layoutFile.isFile) {
-            println("No protocol_cores/layout.json; skipping protocol core verification.")
-            return@doLast
-        }
-        val root = layoutFile.parentFile
-        val json = groovy.json.JsonSlurper().parse(layoutFile) as Map<*, *>
-        val libraries = json["libraries"] as? List<*> ?: emptyList<Any>()
-        val seen = mutableSetOf<String>()
-        for (entry in libraries) {
-            val library = entry as? Map<*, *> ?: throw GradleException("Invalid protocol core entry")
-            val abi = library["abi"] as? String ?: continue
-            val name = library["name"] as? String ?: continue
-            val relative = library["relative"] as? String ?: continue
-            if (abi !in abiDirs) continue
-            val file = root.resolve(relative)
-            if (!file.isFile) throw GradleException("Protocol core missing for $abi: $relative")
-            seen += "$abi/$name"
-            protocolCoreLibraries.getOrPut("abi:$abi") { mutableSetOf() } += name
-        }
-        for (abi in abiDirs) {
-            for (name in protocolCoreLibraries["abi:$abi"].orEmpty()) {
-                val packaged = root.resolve("lib/$abi/$name")
-                if (!packaged.isFile) throw GradleException("Protocol core $name not packaged for $abi")
-            }
-        }
-        println("Protocol cores verified: ${seen.size}")
-    }
+    protocolCoresPath.set(protocolCoresRoot.asFile.absolutePath)
+    supportedAbis.set(protocolCoreAbiDirs)
+    protocolCoreFiles.from(protocolCoresRoot)
 }
 tasks.matching {
     it.name == "mergeReleaseNativeLibs" || (it.name.startsWith("merge") && it.name.endsWith("NativeLibs"))
 }.configureEach {
     dependsOn("syncProtocolCoreLibraries")
 }
+tasks.matching {
+    it.name.startsWith("merge") && it.name.endsWith("JniLibFolders")
+}.configureEach {
+    dependsOn("buildNativeClient", "syncProtocolCoreLibraries")
+}
+val operatingSystem = System.getProperty("os.name").lowercase()
+val architecture = System.getProperty("os.arch").lowercase()
+val defaultAndroidSdk = when {
+    operatingSystem.contains("win") -> System.getenv("LOCALAPPDATA")?.let { File(it, "Android/Sdk") }
+    operatingSystem.contains("mac") -> File(System.getProperty("user.home"), "Library/Android/sdk")
+    else -> File(System.getProperty("user.home"), "Android/Sdk")
+}
 val androidSdkDir = localProperties.getProperty("sdk.dir")
     ?: System.getenv("ANDROID_HOME")
     ?: System.getenv("ANDROID_SDK_ROOT")
+    ?: defaultAndroidSdk?.takeIf(File::isDirectory)?.absolutePath
 
-tasks.register<Exec>("buildNativeClient") {
+val selectedNdkHostTags = when {
+    operatingSystem.contains("win") -> listOf("windows-x86_64")
+    operatingSystem.contains("mac") && architecture in setOf("aarch64", "arm64") ->
+        listOf("darwin-arm64", "darwin-x86_64")
+    operatingSystem.contains("mac") -> listOf("darwin-x86_64", "darwin-arm64")
+    else -> listOf("linux-x86_64", "linux-aarch64")
+}
+
+tasks.register<BuildAndroidNativeClient>("buildNativeClient") {
     group = "build"
     description = "Builds Android libclient.so binaries from go_client sources."
-
-    inputs.files(fileTree(goClientDir.asFile) {
+    goClientPath.set(goClientDir.asFile.absolutePath)
+    androidSdkPath.set(androidSdkDir.orEmpty())
+    ndkHostTags.set(selectedNdkHostTags)
+    compilerSuffix.set(if (operatingSystem.contains("win")) ".cmd" else "")
+    nativeLibrariesDirectory.set(jniLibsDir)
+    goSources.from(fileTree(goClientDir.asFile) {
         include("**/*.go", "go.mod", "go.sum")
     })
-    inputs.files(fileTree(rootProject.file("pathprobe")) { include("**/*.go", "go.mod") })
-    outputs.files(
-        listOf("arm64-v8a", "armeabi-v7a", "x86_64").map { abi ->
-            jniLibsDir.file("$abi/libclient.so")
-        }
-    )
-
-    commandLine(
-        "bash",
-        "-lc",
-        """
-            set -euo pipefail
-            sdk_dir="${'$'}1"
-            go_dir="${'$'}2"
-            jni_dir="${'$'}3"
-            if [ -z "${'$'}sdk_dir" ]; then
-                echo "Android SDK not found. Set sdk.dir in local.properties or ANDROID_HOME." >&2
-                exit 1
-            fi
-            ndk_bin="$(ls -d "${'$'}sdk_dir"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin 2>/dev/null | sort -V | tail -n 1)"
-            if [ -z "${'$'}ndk_bin" ]; then
-                echo "Android NDK not found under ${'$'}sdk_dir/ndk." >&2
-                exit 1
-            fi
-            build_one() {
-                abi="${'$'}1"
-                goarch="${'$'}2"
-                cc="${'$'}3"
-                goarm="${'$'}4"
-                mkdir -p "${'$'}jni_dir/${'$'}abi"
-                if [ -n "${'$'}goarm" ]; then
-                    env GOOS=android GOARCH="${'$'}goarch" GOARM="${'$'}goarm" CGO_ENABLED=1 CC="${'$'}ndk_bin/${'$'}cc" \
-                        go build -buildvcs=false -trimpath \
-                        -ldflags="-s -w -checklinkname=0 -linkmode=external -extldflags=-Wl,-z,max-page-size=16384" \
-                        -buildmode=pie \
-                        -o "${'$'}jni_dir/${'$'}abi/libclient.so" .
-                else
-                    env GOOS=android GOARCH="${'$'}goarch" CGO_ENABLED=1 CC="${'$'}ndk_bin/${'$'}cc" \
-                        go build -buildvcs=false -trimpath \
-                        -ldflags="-s -w -checklinkname=0 -linkmode=external -extldflags=-Wl,-z,max-page-size=16384" \
-                        -buildmode=pie \
-                        -o "${'$'}jni_dir/${'$'}abi/libclient.so" .
-                fi
-            }
-            cd "${'$'}go_dir"
-            build_one arm64-v8a arm64 aarch64-linux-android29-clang ""
-            build_one armeabi-v7a arm armv7a-linux-androideabi29-clang 7
-            build_one x86_64 amd64 x86_64-linux-android29-clang ""
-        """.trimIndent(),
-        "bash",
-        androidSdkDir.orEmpty(),
-        goClientDir.asFile.absolutePath,
-        jniLibsDir.asFile.absolutePath
-    )
+    goSources.from(fileTree(rootProject.file("pathprobe")) { include("**/*.go", "go.mod") })
 }
 
 val verify16KbNativeLibraries = tasks.register<Exec>("verify16KbNativeLibraries") {
@@ -403,18 +559,31 @@ tasks.matching {
     dependsOn("syncProtocolCoreLibraries", "buildNativeClient")
 }
 
-val verifyVersionSynchronization = tasks.register<Exec>("verifyVersionSynchronization") {
+val repositoryRoot = rootProject.layout.projectDirectory.asFile
+val versionSynchronizationFiles = listOf(
+    "server-installer/compatibility-contract.env",
+    "app/build.gradle.kts",
+    "server.go",
+    "app/src/main/assets/deploy.sh",
+    "server-installer/install.sh",
+    "server-installer/README.md",
+    "app/src/main/java/com/wdtt/plus/ui/ServerUpdateSafety.kt",
+    "windows/src/Fwdtt.Admin/ServerDeploy.cs",
+    "CHANGELOG.md"
+).map(repositoryRoot::resolve)
+
+val verifyVersionSynchronization = tasks.register<VerifyVersionSynchronization>("verifyVersionSynchronization") {
     group = "verification"
     description = "Fails when Android, wdtt-server, installers, or the release changelog use different versions."
-    workingDir(rootProject.layout.projectDirectory.asFile)
-    commandLine("bash", rootProject.file("server-installer/tests/version_sync_test.sh").absolutePath)
+    repositoryPath.set(repositoryRoot.absolutePath)
+    versionFiles.from(versionSynchronizationFiles)
 }
 
 tasks.register<Exec>("buildServerAsset") {
     group = "build"
     description = "Builds the Linux wdtt-server binary embedded into Android deploy assets."
     dependsOn(verifyVersionSynchronization)
-    workingDir(rootProject.layout.projectDirectory.asFile)
+    workingDir(repositoryRoot)
 
     inputs.files(fileTree(rootProject.layout.projectDirectory.asFile) {
         include("*.go", "go.mod", "go.sum")
@@ -423,18 +592,13 @@ tasks.register<Exec>("buildServerAsset") {
     inputs.files(fileTree(rootProject.file("pathprobe")) { include("**/*.go", "go.mod") })
     outputs.file(serverAssetFile)
 
-    commandLine(
-        "bash",
-        "-lc",
-        """
-            set -euo pipefail
-            out="${'$'}1"
-            mkdir -p "$(dirname "${'$'}out")"
-            env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 \
-                go build -buildvcs=false -trimpath -ldflags="-s -w" -o "${'$'}out" .
-        """.trimIndent(),
-        "bash",
-        serverAssetFile.asFile.absolutePath
+    environment("GOOS", "linux")
+    environment("GOARCH", "amd64")
+    environment("CGO_ENABLED", "0")
+    executable("go")
+    args(
+        "build", "-buildvcs=false", "-trimpath", "-ldflags=-s -w",
+        "-o", serverAssetFile.asFile.absolutePath, "."
     )
 }
 

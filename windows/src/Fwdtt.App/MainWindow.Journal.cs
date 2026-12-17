@@ -207,7 +207,7 @@ internal sealed partial class MainWindow
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Border Background="{Binding LevelBrush}" CornerRadius="7" Padding="7,3" VerticalAlignment="Top" MinWidth="66">
+            <Border Background="{Binding LevelBrush}" CornerRadius="2" Padding="7,3" VerticalAlignment="Top" MinWidth="66">
               <TextBlock Text="{Binding LevelText}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding LevelForeground}"/>
             </Border>
             <StackPanel Grid.Column="1" Spacing="3">

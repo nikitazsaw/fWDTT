@@ -2979,24 +2979,10 @@ private fun ProxyNavigationBar(
     val television = isTelevisionDevice()
     val inputModeManager = LocalInputModeManager.current
     val colors = MaterialTheme.colorScheme
-    val isDark = colors.background.luminance() < 0.22f
     val selectedColor = colors.primary
-    val unselectedColor = colors.onSurfaceVariant.copy(alpha = 0.55f)
-    val shellColor = if (isDark) {
-        colors.surface.copy(alpha = 0.78f)
-    } else {
-        lerp(colors.surface, colors.surfaceVariant, 0.48f).copy(alpha = 0.95f)
-    }
-    val shellBorder = if (isDark) {
-        colors.outlineVariant.copy(alpha = 0.42f)
-    } else {
-        colors.outline.copy(alpha = 0.16f)
-    }
-    val indicatorColor = if (isDark) {
-        colors.primaryContainer.copy(alpha = 0.84f)
-    } else {
-        lerp(colors.primaryContainer, colors.surface, 0.18f).copy(alpha = 0.97f)
-    }
+    val unselectedColor = colors.onSurfaceVariant.copy(alpha = 0.72f)
+    val shellColor = colors.surface
+    val dividerColor = colors.outlineVariant
     val selectedVisualIndex = remember(selectedTab, navItems) {
         navItems.indexOfFirst { it.id == selectedTab }.coerceAtLeast(0)
     }
@@ -3043,90 +3029,93 @@ private fun ProxyNavigationBar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-            .padding(horizontal = 22.dp, vertical = 12.dp)
+            .padding(horizontal = 8.dp)
     ) {
-        val trackPadding = 8.dp
-        val itemWidth = (maxWidth - trackPadding * 2) / navItems.size
-        val indicatorOffset = trackPadding + itemWidth * dragVisualIndex
+        val itemWidth = maxWidth / navItems.size
+        val indicatorOffset = itemWidth * dragVisualIndex
 
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(0.dp),
             color = shellColor,
-            border = BorderStroke(1.dp, shellBorder),
             tonalElevation = 0.dp,
-            shadowElevation = if (isDark) 10.dp else 8.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(72.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = indicatorColor,
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Box(
                     modifier = Modifier
-                        .offset(x = indicatorOffset)
-                        .padding(vertical = 6.dp)
-                        .width(itemWidth)
-                        .fillMaxHeight()
-                ) {}
-
-                Row(
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(dividerColor)
+                )
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .focusGroup()
-                        .padding(horizontal = trackPadding, vertical = 6.dp)
+                        .fillMaxWidth()
+                        .height(68.dp)
                 ) {
-                    navItems.forEachIndexed { index, item ->
-                        val emphasis = (1f - abs(index - dragVisualIndex)).coerceIn(0f, 1f)
-                        val iconColor = lerp(unselectedColor, selectedColor, emphasis)
+                    Box(
+                        modifier = Modifier
+                            .offset(x = indicatorOffset)
+                            .width(itemWidth)
+                            .height(2.dp)
+                            .background(selectedColor)
+                    )
 
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .clip(RoundedCornerShape(22.dp))
-                                .focusRequester(focusRequesters[index])
-                                .onFocusChanged { state ->
-                                    if (television && state.isFocused && item.id != selectedTab) {
-                                        onTabSelected(item.id)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .focusGroup()
+                    ) {
+                        navItems.forEachIndexed { index, item ->
+                            val emphasis = (1f - abs(index - dragVisualIndex)).coerceIn(0f, 1f)
+                            val iconColor = lerp(unselectedColor, selectedColor, emphasis)
+
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .focusRequester(focusRequesters[index])
+                                    .onFocusChanged { state ->
+                                        if (television && state.isFocused && item.id != selectedTab) {
+                                            onTabSelected(item.id)
+                                        }
+                                    }
+                                    .remoteFocusOutline(RoundedCornerShape(2.dp))
+                                    .selectable(
+                                        selected = item.id == selectedTab,
+                                        role = Role.Tab,
+                                        onClick = { onTabSelected(item.id) },
+                                    ),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Box(contentAlignment = Alignment.TopEnd) {
+                                    Icon(
+                                        imageVector = if (emphasis > 0.55f) item.selectedIcon else item.unselectedIcon,
+                                        contentDescription = item.label,
+                                        modifier = Modifier.size(24.dp),
+                                        tint = iconColor
+                                    )
+                                    if (item.id == 3 && unreadErrors > 0) {
+                                        Badge(
+                                            containerColor = if (tunnelRunning) colors.primary else WDTTColors.warning,
+                                            contentColor = colors.onPrimary,
+                                            modifier = Modifier.offset(x = 12.dp, y = (-8).dp)
+                                        ) {
+                                            Text("$unreadErrors")
+                                        }
                                     }
                                 }
-                                .remoteFocusOutline(RoundedCornerShape(22.dp))
-                                .selectable(
-                                    selected = item.id == selectedTab,
-                                    role = Role.Tab,
-                                    onClick = { onTabSelected(item.id) },
-                                ),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(contentAlignment = Alignment.TopEnd) {
-                                Icon(
-                                    imageVector = if (emphasis > 0.55f) item.selectedIcon else item.unselectedIcon,
-                                    contentDescription = item.label,
-                                    modifier = Modifier.size(22.dp),
-                                    tint = iconColor
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    text = item.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (emphasis > 0.55f) FontWeight.SemiBold else FontWeight.Medium,
+                                    color = iconColor,
+                                    maxLines = 1
                                 )
-                                if (item.id == 3 && unreadErrors > 0) {
-                                    Badge(
-                                        containerColor = if (tunnelRunning) colors.primary else WDTTColors.warning,
-                                        contentColor = colors.onPrimary,
-                                        modifier = Modifier.offset(x = 12.dp, y = (-8).dp)
-                                    ) {
-                                        Text("$unreadErrors")
-                                    }
-                                }
                             }
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = item.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (emphasis > 0.55f) FontWeight.SemiBold else FontWeight.Medium,
-                                color = iconColor,
-                                maxLines = 1
-                            )
                         }
                     }
                 }
@@ -3168,80 +3157,10 @@ private val Android16OrbSmall: Shape = android16OrbShape(points = 16, innerRatio
 
 @Composable
 private fun AppBackdrop(modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val isDark = colors.background.luminance() < 0.22f
-    val baseBrush = remember(colors.background, colors.surface, colors.surfaceVariant) {
-        Brush.verticalGradient(
-            colors = if (isDark) {
-                listOf(
-                    lerp(colors.background, colors.surface, 0.18f),
-                    colors.background,
-                    lerp(colors.surfaceVariant, colors.background, 0.72f)
-                )
-            } else {
-                listOf(
-                    lerp(colors.background, colors.surface, 0.78f),
-                    colors.background,
-                    lerp(colors.surfaceVariant, colors.background, 0.30f)
-                )
-            }
-        )
-    }
-    val topGlow = colors.primary.copy(alpha = if (isDark) 0.055f else 0.09f)
-    val leftGlow = if (isDark) {
-        colors.tertiary.copy(alpha = 0.045f)
-    } else {
-        lerp(colors.tertiary, colors.secondaryContainer, 0.74f).copy(alpha = 0.24f)
-    }
-    val bottomGlow = if (isDark) {
-        colors.primary.copy(alpha = 0.04f)
-    } else {
-        lerp(colors.secondary, colors.primaryContainer, 0.70f).copy(alpha = 0.22f)
-    }
-    val lightOrbOutline = colors.outlineVariant.copy(alpha = 0.26f)
-    val topOrbGlow = if (isDark) {
-        topGlow
-    } else {
-        lerp(colors.primary, colors.primaryContainer, 0.72f).copy(alpha = 0.32f)
-    }
-
+    val background = MaterialTheme.colorScheme.background
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(baseBrush)
-    ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .offset(x = (-86).dp, y = (-126).dp)
-                .size(258.dp)
-                .clip(Android16OrbLarge)
-                .background(topOrbGlow)
-                .then(
-                    if (isDark) Modifier else Modifier.border(1.dp, lightOrbOutline, Android16OrbLarge)
-                )
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .offset(x = (-44).dp, y = 28.dp)
-                .size(146.dp)
-                .clip(Android16OrbSmall)
-                .background(leftGlow)
-                .then(
-                    if (isDark) Modifier else Modifier.border(1.dp, lightOrbOutline.copy(alpha = 0.22f), Android16OrbSmall)
-                )
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 62.dp, y = (-208).dp)
-                .size(198.dp)
-                .clip(Android16OrbMedium)
-                .background(bottomGlow)
-                .then(
-                    if (isDark) Modifier else Modifier.border(1.dp, lightOrbOutline.copy(alpha = 0.20f), Android16OrbMedium)
-                )
-        )
-    }
+            .background(background)
+    )
 }

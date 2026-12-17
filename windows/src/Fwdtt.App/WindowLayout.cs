@@ -14,7 +14,7 @@ internal readonly record struct WindowBounds(int X, int Y, int Width, int Height
 
 internal static class WindowLayout
 {
-    internal const double MinimumWidth = 760, MinimumHeight = 580;
+    internal const double MinimumWidth = 700, MinimumHeight = 460;
 
     internal static WindowBounds Restore(WindowLayoutPreference? saved, WindowBounds work, double scale, double preferredWidth)
     {
@@ -25,7 +25,10 @@ internal static class WindowLayout
         // Rounding down half a physical pixel can collapse the navigation again.
         double requestedWidth = saved == null ? Math.Ceiling(preferredWidth * scale) : saved.Width * scale;
         int width = Fit(requestedWidth, MinimumWidth * scale, work.Width);
-        int height = Fit(saved == null ? work.Height * .85 : saved.Height * scale, MinimumHeight * scale, work.Height);
+        // The first launch uses the reference 3:2 workspace proportions; a
+        // user's own saved height is preserved across DPI/taskbar changes.
+        double requestedHeight = saved == null ? preferredWidth * (2.0 / 3.0) * scale : saved.Height * scale;
+        int height = Fit(requestedHeight, MinimumHeight * scale, work.Height);
         return new(work.X + (int)Math.Round((work.Width - width) * (saved?.Left ?? .5)),
             work.Y + (int)Math.Round((work.Height - height) * (saved?.Top ?? .5)), width, height);
     }

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подписка FWDTT Premium — 250 ₽ за 30 дней</title>
+  <meta name="description" content="FWDTT Premium: персональная ссылка подписки и конфигурации. 250 ₽ за 30 дней, оплата через ЮKassa.">
+  <meta name="theme-color" content="#090910">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/subscription.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="FWDTT — на главную">
+        <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+        <span>FWDTT</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+        <a class="nav-link" href="/">Главная</a>
+        <a class="nav-link" href="/download">Скачать</a>
+        <a class="nav-link" href="/subscription" aria-current="page">Подписка</a>
+        <a class="nav-link" href="/configs">Конфигурации</a>
+        <a class="nav-link" href="/faq">FAQ</a>
+        <a class="nav-link" href="/support">Поддержка</a>
+      </nav>
+      <div class="header-auth" data-auth-slot>
+        <a class="btn btn-ghost btn-sm" href="/login">Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">FWDTT Premium</span>
+        <h1>Подписка FWDTT Premium</h1>
+        <p>Один тариф без скрытых условий: 250 ₽ за 30 дней. Каждый успешный платёж продлевает подписку, а персональная ссылка и конфигурации становятся доступны в личном кабинете.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container grid-2">
+        <div class="plan-card">
+          <h3>FWDTT Premium</h3>
+          <p class="plan-sub">Месячная подписка на конфигурации</p>
+          <div class="plan-price"><span id="plan-price-value">250</span> <span class="currency">₽</span> <span class="period">/ <span id="plan-days">30</span> дней</span></div>
+          <p class="plan-note">Разовая оплата без автосписаний. Платёж проводит ЮKassa — сайт не получает данные вашей карты.</p>
+          <ul class="check-list">
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Персональная ссылка подписки с возможностью перевыпуска</li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Конфигурации, подготовленные администратором сервиса</li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> История платежей в личном кабинете</li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Продление подписки одним платежом на 30 дней</li>
+          </ul>
+          <p class="plan-footnote">Подписка активируется только после подтверждения оплаты платёжным провайдером. Если платёж не прошёл или отменён, срок подписки не меняется.</p>
+        </div>
+
+        <div class="stack">
+          <div class="card card-elevated" id="sub-state" aria-live="polite">
+            <div class="skeleton skeleton-line w-40"></div>
+            <div class="skeleton skeleton-line w-75"></div>
+            <div class="skeleton skeleton-block"></div>
+            <div class="skeleton skeleton-line w-60"></div>
+          </div>
+
+          <div class="alert" id="pay-alert" role="alert" hidden></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-icon">
+                <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div>
+                <div>
+                  <h2>Как проходит оплата</h2>
+                  <p>Оплата на стороне ЮKassa</p>
+                </div>
+              </div>
+            </div>
+            <ol class="step-list">
+              <li>
+                <span class="step-num">1</span>
+                <div><strong>Войдите в аккаунт</strong><span>Подписка привязывается к вашему профилю на сайте.</span></div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div><strong>Нажмите «Оплатить»</strong><span>Сайт создаст платёж через ЮKassa и откроет страницу оплаты.</span></div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div><strong>Оплатите удобным способом</strong><span>После подтверждения вы вернётесь в личный кабинет.</span></div>
+              </li>
+              <li>
+                <span class="step-num">4</span>
+                <div><strong>Получите доступ к конфигурациям</strong><span>Ссылка подписки и конфигурации появятся в разделе «Конфигурации».</span></div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="FWDTT — на главную">
+            <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+            <span>FWDTT</span>
+          </a>
+          <p>Windows-клиент для защищённого подключения. Реальные измерения, история соединений и диагностика — без демонстрационных данных.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Продукт</h4>
+          <ul>
+            <li><a href="/download">Скачать</a></li>
+            <li><a href="/subscription">Подписка Premium</a></li>
+            <li><a href="/configs">Конфигурации</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Поддержка</h4>
+          <ul>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/support">Поддержка</a></li>
+            <li><a href="https://github.com/nikitazsaw/fWDTT" target="_blank" rel="noopener noreferrer">GitHub-репозиторий</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Аккаунт</h4>
+          <ul>
+            <li><a href="/login">Войти</a></li>
+            <li><a href="/login#register">Регистрация</a></li>
+            <li><a href="/account">Личный кабинет</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> FWDTT. Проект основан на открытых исходниках WDTT Plus и qWDTT (GPLv3).</span>
+        <span>Сделано для Windows 10/11 x64</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

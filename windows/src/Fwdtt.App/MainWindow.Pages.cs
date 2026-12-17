@@ -35,15 +35,15 @@ internal sealed partial class MainWindow
         body.Children.Add(ManagedNextStep());
         connectionHero = BuildDashboardHero();
         body.Children.Add(connectionHero);
-        body.Children.Add(BuildDashboardStats());
-        body.Children.Add(BuildDashboardGraph());
+        var dashboardGraph = BuildDashboardGraph();
+        body.Children.Add(dashboardGraph);
         BuildProxySharingCard();
         BuildVpnSharingStatus();
         connectionSummary = Details("Режим и правила подключения", dashboardMode, dashboardNetwork, dashboardRoute,
             Button("Настроить правила VPN", () => { NavigateTo("Правила VPN"); return Task.CompletedTask; }));
-        body.Children.Add(connectionSummary);
+        // The Premium Dark dashboard reference ends with the traffic graph;
+        // routing details live in the profile/settings sections.
         addConnectionAction = Button("Добавить другое подключение", AddConnectionAsync);
-        body.Children.Add(addConnectionAction);
     }
     private FrameworkElement? profileHashSettings;
     private readonly TextBlock captchaExplanation = Paragraph("Автоматическая CAPTCHA имеет ручной резерв. Параметры ВК относятся только к выбранному профилю.");
@@ -103,10 +103,11 @@ internal sealed partial class MainWindow
         };
         var palette = new ComboBox
         {
-            Header = "Акцентный цвет", ItemsSource = new[] { "Фиолетовый", "Магента", "Изумрудный" },
-            SelectedIndex = appearance.Palette switch { QwdttTheme.Espresso => 1, QwdttTheme.Forest => 2, _ => 0 },
-            MinWidth = 240, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch
+            Header = "Акцентный цвет", ItemsSource = new[] { "Фиолетовый · Premium" },
+            SelectedIndex = 0, MinWidth = 240, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch,
+            IsEnabled = false
         };
+        Help(palette, "Единый фиолетовый акцент Premium Purple для всех разделов.");
         var compact = new ToggleSwitch
         {
             Header = "Компактное меню", IsOn = appearance.CompactMenu,
@@ -116,12 +117,6 @@ internal sealed partial class MainWindow
         {
             Header = "Анимации интерфейса", IsOn = appearance.Animations,
             OnContent = "Включены", OffContent = "Без движения"
-        };
-        var effects = new ComboBox
-        {
-            Header = "Интенсивность эффектов", ItemsSource = new[] { "Минимальные", "Сбалансированные", "Максимальные" },
-            SelectedIndex = appearance.Effects switch { UiPreferences.Warm => 0, UiPreferences.Vivid => 2, _ => 1 },
-            MinWidth = 240, MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch
         };
         var stats = new ComboBox
         {
@@ -147,20 +142,18 @@ internal sealed partial class MainWindow
                 2 => ElementTheme.Dark,
                 _ => Microsoft.UI.Xaml.Application.Current.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light
             };
-            var paletteId = palette.SelectedIndex switch { 1 => QwdttTheme.Espresso, 2 => QwdttTheme.Forest, _ => QwdttTheme.Indigo };
+            const string paletteId = QwdttTheme.Indigo;
             appearance = appearance with
             {
                 Theme = theme.SelectedIndex,
                 Palette = paletteId,
                 CompactMenu = compact.IsOn,
                 Animations = animations.IsOn,
-                Effects = effects.SelectedIndex switch { 0 => UiPreferences.Warm, 2 => UiPreferences.Vivid, _ => UiPreferences.Balanced },
                 StatsSeconds = stats.SelectedIndex switch { 0 => 1, 2 => 5, _ => 2 },
                 LogRetentionDays = retention.SelectedIndex switch { 0 => 7, 2 => 90, _ => 30 }
             };
             ((FrameworkElement)Content).RequestedTheme = effectiveTheme;
             QwdttTheme.Apply(effectiveTheme, paletteId);
-            RebuildEffectsLayer();
             ApplyUiPreferences();
             AppLogStore.Instance.SetRetention(appearance.LogRetentionDays);
             if (save) appearance.Save();
@@ -171,16 +164,14 @@ internal sealed partial class MainWindow
         }
 
         theme.SelectionChanged += (_, _) => ApplyAppearance();
-        palette.SelectionChanged += (_, _) => ApplyAppearance();
         compact.Toggled += (_, _) => ApplyAppearance();
         animations.Toggled += (_, _) => ApplyAppearance();
-        effects.SelectionChanged += (_, _) => ApplyAppearance();
         stats.SelectionChanged += (_, _) => ApplyAppearance();
         retention.SelectionChanged += (_, _) => ApplyAppearance();
 
         AddCard("Внешний вид",
-            "Единая система оформления FWDTT. Тема, акцент, плотность меню и эффекты применяются ко всем разделам без перезапуска.",
-            TwoColumns(theme, palette), TwoColumns(compact, animations), TwoColumns(effects, stats), appearanceState);
+            "Единая система оформления FWDTT. Фиолетовый Premium акцент, тема, плотность меню и анимации применяются ко всем разделам без перезапуска.",
+            TwoColumns(theme, palette), TwoColumns(compact, animations), stats, appearanceState);
         AddCard("Журналирование",
             "Записи хранятся локально в формате JSON Lines, ротируются и не содержат паролей, ключей или VK-хешей. Старые записи удаляются автоматически.",
             TwoColumns(retention, new StackPanel
@@ -224,14 +215,6 @@ internal sealed partial class MainWindow
         catch { notice.Text = "Не удалось открыть папку логов."; }
     }
 
-    private void RebuildEffectsLayer()
-    {
-        if (Content is not Grid root || effectsLayer == null) return;
-        root.Children.Remove(effectsLayer);
-        effectsLayer = BuildEffectsLayer();
-        Grid.SetRowSpan(effectsLayer, 2);
-        root.Children.Insert(0, effectsLayer);
-    }
     private void BuildBackupsPage()
     {
         pendingBackupDescription = Paragraph("");
@@ -281,24 +264,35 @@ internal sealed partial class MainWindow
         RenderHashCheckResults();
         probeHint.Text = !uiServiceAvailable ? "Для проверки нужна работающая служба подключения. Диагностический отчёт можно сохранить ниже." : !ready ? "Сначала подключите VPN или прокси и дождитесь готовности. Затем здесь можно проверить интернет. Отчёт можно сохранить и без подключения." :
             $"Проверяется действующее подключение{(snapshot?.Slot is >= 0 && snapshot.Slot < profiles.Profiles.Count ? ": «" + profiles.Profiles[snapshot.Slot.Value].DisplayName + "»" : "")}. Несохранённые правки в форме на эту проверку не влияют.";
-        dashboardState.Text = !uiServiceAvailable ? LocalServiceAccess.Title(serviceAccessCode) : status.Text;
+        dashboardState.Text = !uiServiceAvailable ? LocalServiceAccess.Title(serviceAccessCode) :
+            compactSharing ? status.Text :
+            connectionRequestInFlight ? "Подключение…" :
+            ready && snapshot != null ? (snapshot.State == "proxy_ready" ? "Прокси активен!" : "Подключено!") :
+            snapshot == null || snapshot.State == "disconnected" || completedOtherHashCheck ? "Готово к подключению" :
+            snapshot.State == "connecting" ? "Подключение…" : status.Text;
         dashboardState.Visibility = compactSharing ? Visibility.Collapsed : Visibility.Visible;
         int? activeSlot = snapshot?.Slot;
         bool runtimeReady = uiServiceAvailable && snapshot?.State is "vpn_ready" or "proxy_ready";
-        dashboardProfile.Text = uiServiceAvailable && activeSlot is >= 0 && activeSlot < profiles.Profiles.Count && ConnectionPresentation.CanStopRuntime(snapshot)
-            ? $"Активный профиль · {profiles.Profiles[activeSlot.Value].DisplayName}" : $"Профиль · {p.DisplayName}";
+        bool heroWorking = connectionRequestInFlight || stoppingConnection || snapshot?.State is "connecting" or "checking_hashes" || HasSharingProgress;
+        bool heroError = snapshot?.State == "error";
+        RefreshHeroStatus(runtimeReady && !heroWorking && !heroError, heroWorking, uiServiceAvailable, heroError);
+        var chipProfile = uiServiceAvailable && activeSlot is >= 0 && activeSlot < profiles.Profiles.Count && ConnectionPresentation.CanStopRuntime(snapshot)
+            ? profiles.Profiles[activeSlot.Value] : p;
+        dashboardProfile.Text = chipProfile.DisplayName;
+        RefreshDashboardChipFlag(chipProfile);
         dashboardServer.Text = p.Managed ? p.Connection.Host.Length > 0 ? "Сервисное подключение · " + p.Connection.Host : "Сервисное подключение" :
             p.Connection.Host.Length > 0 ? $"{p.Connection.Host} · {(p.Mode == "vpn" ? "системный VPN" : "локальный прокси")}" : "Адрес сервера не задан";
-        dashboardDot.Fill = Palette(runtimeReady ? "QwdttSuccessBrush" : uiServiceAvailable ? "QwdttTextSecondaryBrush" : "QwdttErrorBrush");
+        dashboardDot.Fill = ThemeBrush(runtimeReady ? "QwdttSuccessBrush" : uiServiceAvailable ? "QwdttTextSecondaryBrush" : "QwdttErrorBrush");
         dashboardBadgeText.Text = runtimeReady ? "ЗАЩИЩЕНО" : connectionRequestInFlight ? "ПОДКЛЮЧЕНИЕ" : "НЕ ПОДКЛЮЧЕНО";
-        dashboardBadge.Background = Palette(runtimeReady ? "QwdttSuccessSoftBrush" : connectionRequestInFlight ? "QwdttWarningSoftBrush" : "QwdttAppSurfaceVariantBrush");
-        dashboardBadgeText.Foreground = Palette(runtimeReady ? "QwdttSuccessBrush" : connectionRequestInFlight ? "QwdttWarningBrush" : "QwdttTextSecondaryBrush");
+        dashboardBadge.Background = ThemeBrush(runtimeReady ? "QwdttSuccessSoftBrush" : connectionRequestInFlight ? "QwdttWarningSoftBrush" : "QwdttAppSurfaceVariantBrush");
+        dashboardBadgeText.Foreground = ThemeBrush(runtimeReady ? "QwdttSuccessBrush" : connectionRequestInFlight ? "QwdttWarningBrush" : "QwdttTextSecondaryBrush");
         dashboardBadge.Visibility = Visibility.Visible;
         dashboardMode.Text = p.Mode == "vpn" ? "Системный VPN" : $"Локальный прокси · {p.Mode}";
         dashboardNetwork.Text = ready ? $"Подключение активно · {(snapshot!.InterfaceType == "Wireless80211" ? "Wi-Fi" : snapshot.InterfaceType == "Ethernet" ? "проводная сеть" : "сеть не определена")}" : "";
         dashboardNetwork.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
         dashboardRoute.Text = p.Mode != "vpn" ? "Локальный прокси не меняет маршруты Windows." : RoutingPresentation.Description(RoutingPresentation.Code(p.Routing));
         UpdateDashboardClock();
+        UpdateDashboardAddress();
         bool active = ConnectionPresentation.CanStopRuntime(snapshot);
         bool sameSlot = activeSlot == profiles.SelectedSlot;
         bool empty = !ConnectionPresentation.HasConnection(p);
@@ -312,36 +306,35 @@ internal sealed partial class MainWindow
         if (addConnectionAction != null) addConnectionAction.Visibility = setupChoices ? Visibility.Collapsed : Visibility.Visible;
         string missing = ConnectionPresentation.Missing(p);
         string summary = ConnectionPresentation.Summary(snapshot);
+        int? runningSlot = snapshot?.Slot;
+        bool healthyVpn = ready && snapshot != null && snapshot.State == "vpn_ready" &&
+            runningSlot == profiles.SelectedSlot &&
+            !ConnectionPresentation.PreparingSharing(snapshot) &&
+            !TrafficAvailability.Blocked(snapshot.TrafficStatus) &&
+            VkConnectionIssue.FromSnapshot(snapshot) is not { Length: > 0 };
         connectionExplanation.Text = !uiServiceAvailable ? LocalServiceAccess.Message(serviceAccessCode) :
             connectionRequestInFlight ? "Запускаем подключение и проверяем доступ…" :
             active && !sameSlot ? "Сейчас подключён другой профиль. Можно переключиться на выбранный или отключить его верхней кнопкой." :
             !active && missing.Length > 0 ? missing : !active && p.Managed ? "Профиль готов к подключению. Нажмите «Подключить»; доступ будет проверен автоматически." : snapshot?.State == "disconnected" || completedOtherHashCheck ? "Нажмите «Подключить», чтобы запустить выбранный профиль." :
+            healthyVpn ? "Ваш интернет защищён" :
             ManagedProfiles.Redaction(p).Clean(summary);
         connectionExplanation.Visibility = compactSharing && (connectionRequestInFlight ||
             sameSlot && summary == VpnSharingPolicy.Progress(snapshot!.Sharing)) ? Visibility.Collapsed : Visibility.Visible;
         dashboardHint.Text = dirty ? "При подключении текущие правки будут сохранены." : "";
         dashboardHint.Visibility = dirty ? Visibility.Visible : Visibility.Collapsed;
-        if (headerDisconnect != null)
-        {
-            bool cancelSharing = compactSharing && snapshot?.Sharing?.Code != "stopping_hotspot" && !HashCheckPresentation.HasResults(snapshot);
-            bool canCancelConnection = connectionRequestInFlight || cancelSharing;
-            headerDisconnect.Visibility = currentSection == "Подключение" && setupNeeded && !active && !connectionRequestInFlight
-                ? Visibility.Collapsed : Visibility.Visible;
-            headerDisconnect.Content = canCancelConnection ? "Отменить" : !active && setupNeeded ? ManagedSetupLabel() : ConnectionPresentation.RuntimeAction(snapshot);
-            headerDisconnect.IsEnabled = snapshot?.State != "other_user_active" && !stoppingConnection && (connectionRequestInFlight || active || !busy && vaultAvailable && (setupNeeded || uiServiceAvailable && !empty));
-            Help(headerDisconnect, connectionRequestInFlight ? "Отменить текущую попытку подключения." :
-                cancelSharing ? "Отменить подготовку раздачи и остановить VPN FWDTT." : active && HashCheckPresentation.HasResults(snapshot) ? "Остановить проверку сохранённых VK-хешей." : active ? "Остановить действующее подключение." : setupNeeded ? "Продолжить настройку выбранного профиля. Следующее действие показано на главном экране." : "Подключить выбранный профиль. Несохранённые параметры будут сохранены перед запуском.");
-        }
         if (connectButton != null)
         {
-            connectButton.Content = connectionRequestInFlight ? "Отменить" : active && !sameSlot ? "Переключить профиль" : !active && setupNeeded ? ManagedSetupLabel() : ConnectionPresentation.RuntimeAction(snapshot);
+            string actionLabel = connectionRequestInFlight ? "Отменить" : active && !sameSlot ? "Переключить профиль" : !active && setupNeeded ? ManagedSetupLabel() : ConnectionPresentation.RuntimeAction(snapshot);
+            string actionGlyph = connectionRequestInFlight ? "\uE711" : active ? "\uE769" : "\uE768";
+            if (connectButtonText.Text != actionLabel) connectButtonText.Text = actionLabel;
+            if (connectButtonGlyph.Glyph != actionGlyph) connectButtonGlyph.Glyph = actionGlyph;
             connectButton.IsEnabled = snapshot?.State != "other_user_active" && !stoppingConnection && (connectionRequestInFlight || active && sameSlot || !busy && vaultAvailable && uiServiceAvailable);
             connectButton.Visibility = compactSharing && (sameSlot || connectionRequestInFlight) || active && !sameSlot && setupNeeded
                 ? Visibility.Collapsed : Visibility.Visible;
             Help(connectButton, connectionRequestInFlight ? "Отменить текущую попытку подключения." : active && sameSlot && HashCheckPresentation.HasResults(snapshot) ? "Остановить проверку сохранённых VK-хешей." : active && sameSlot ? "Остановить действующее подключение." : active ? "Остановить другой профиль и подключить выбранный с сохранением текущих правок." : "Подключить выбранный профиль. Доступ к управляемому профилю проверяется перед запуском.");
         }
         if (connectionDetails != null) connectionDetails.Visibility = snapshot?.State == "error" ? Visibility.Visible : Visibility.Collapsed;
-        if (requestCancel != null) requestCancel.Visibility = !WaitingForUserInput && busy && !connectionRequestInFlight && !updateInstalling ? Visibility.Visible : Visibility.Collapsed;
+        RefreshVersionCard();
         RefreshConnectionHeader();
         ShowOperationProgress(!WaitingForUserInput && (busy || stoppingConnection || ConnectionPresentation.InProgress(snapshot?.State) || HasSharingProgress));
         bool serverSaved = !p.Managed && p.Server != null;

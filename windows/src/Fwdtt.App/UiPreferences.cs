@@ -15,7 +15,8 @@ internal sealed record UiPreferences(
     internal const string Balanced = "balanced";
     internal const string Vivid = "vivid";
 
-    internal static UiPreferences Default { get; } = new(0, QwdttTheme.Indigo, false, true, Balanced, 2, 30);
+    // Premium Dark / Purple is the default identity of the app.
+    internal static UiPreferences Default { get; } = new(2, QwdttTheme.Indigo, false, true, Balanced, 2, 30);
 
     internal static UiPreferences Load()
     {
@@ -25,8 +26,10 @@ internal sealed record UiPreferences(
             using var appearance = Registry.CurrentUser.OpenSubKey(@"Software\Fwdtt\Appearance");
             if (appearance?.GetValue("Theme") is int theme && theme is >= 0 and <= 2)
                 value = value with { Theme = theme };
+            // The old Espresso/Forest palettes are visual aliases of the same
+            // Premium Purple identity. Normalise stored values on load.
             if (appearance?.GetValue("Palette") is string palette && palette is QwdttTheme.Indigo or QwdttTheme.Espresso or QwdttTheme.Forest)
-                value = value with { Palette = palette };
+                value = value with { Palette = QwdttTheme.Indigo };
         }
         catch { /* Defaults follow Windows when the preference is unavailable. */ }
         try

@@ -5,74 +5,228 @@
     <Application.Resources>
         <ResourceDictionary>
             <FontFamily x:Key="QwdttFontFamily">Assets/Fonts/inter_regular.ttf#Inter</FontFamily>
-            <x:Double x:Key="QwdttCardCornerRadius">16</x:Double>
+            <x:Double x:Key="QwdttCardCornerRadius">18</x:Double>
             <x:Double x:Key="QwdttCardCornerRadiusLarge">24</x:Double>
-            <Thickness x:Key="QwdttCardPadding">20</Thickness>
+            <Thickness x:Key="QwdttCardPadding">18</Thickness>
             <Thickness x:Key="QwdttCardPaddingLarge">24</Thickness>
-            <SolidColorBrush x:Key="QwdttAppBackgroundBrush" Color="#101015"/>
-            <SolidColorBrush x:Key="QwdttAppSurfaceBrush" Color="#17171F"/>
-            <SolidColorBrush x:Key="QwdttAppSurfaceVariantBrush" Color="#24242E"/>
-            <SolidColorBrush x:Key="QwdttPrimarySurfaceBrush" Color="#20202A"/>
-            <SolidColorBrush x:Key="QwdttSecondarySurfaceBrush" Color="#292935"/>
-            <SolidColorBrush x:Key="QwdttElevatedSurfaceBrush" Color="#302F3C"/>
-            <SolidColorBrush x:Key="QwdttPrimaryAccentBrush" Color="#9565F5"/>
-            <SolidColorBrush x:Key="QwdttSecondaryAccentBrush" Color="#E85BEF"/>
-            <SolidColorBrush x:Key="QwdttDownloadAccentBrush" Color="#42D6A0"/>
-            <SolidColorBrush x:Key="QwdttUploadAccentBrush" Color="#A77AF5"/>
-            <SolidColorBrush x:Key="QwdttSuccessBrush" Color="#42D69B"/>
-            <SolidColorBrush x:Key="QwdttWarningBrush" Color="#F2B84B"/>
-            <SolidColorBrush x:Key="QwdttErrorBrush" Color="#EF6262"/>
-            <SolidColorBrush x:Key="QwdttTextPrimaryBrush" Color="#F4F2F8"/>
-            <SolidColorBrush x:Key="QwdttTextSecondaryBrush" Color="#A7A2B0"/>
-            <SolidColorBrush x:Key="QwdttOutlineBrush" Color="#3D3C48"/>
-            <SolidColorBrush x:Key="QwdttOutlineVariantBrush" Color="#2E2D38"/>
-            <SolidColorBrush x:Key="QwdttGlassBackgroundBrush" Color="#1A1A24CC"/>
-            <SolidColorBrush x:Key="QwdttGlassStrokeBrush" Color="#FFFFFF1A"/>
-            <SolidColorBrush x:Key="QwdttGlassHighlightBrush" Color="#FFFFFF14"/>
-            <SolidColorBrush x:Key="QwdttCardBrush" Color="#20202A"/>
-            <SolidColorBrush x:Key="QwdttCardStrokeBrush" Color="#2E2D38"/>
-            <SolidColorBrush x:Key="QwdttPrimaryBrush" Color="#9565F5"/>
-            <SolidColorBrush x:Key="QwdttOnPrimaryBrush" Color="#F4F2F8"/>
-            <SolidColorBrush x:Key="QwdttPrimaryContainerBrush" Color="#2A2340"/>
-            <SolidColorBrush x:Key="QwdttOnPrimaryContainerBrush" Color="#F4F2F8"/>
-            <SolidColorBrush x:Key="QwdttSecondaryContainerBrush" Color="#2A2340"/>
-            <SolidColorBrush x:Key="QwdttOnSecondaryContainerBrush" Color="#F4F2F8"/>
-            <SolidColorBrush x:Key="QwdttSecondaryBrush" Color="#E85BEF"/>
-            <SolidColorBrush x:Key="QwdttSuccessSoftBrush" Color="#173B30"/>
+
+            <!-- Premium Dark / Purple design tokens -->
+            <SolidColorBrush x:Key="QwdttAppBackgroundBrush" Color="#090910"/>
+            <SolidColorBrush x:Key="QwdttAppSurfaceBrush" Color="#11111B"/>
+            <SolidColorBrush x:Key="QwdttAppSurfaceVariantBrush" Color="#171724"/>
+            <SolidColorBrush x:Key="QwdttPrimarySurfaceBrush" Color="#11111B"/>
+            <SolidColorBrush x:Key="QwdttSecondarySurfaceBrush" Color="#171724"/>
+            <SolidColorBrush x:Key="QwdttElevatedSurfaceBrush" Color="#1E1E30"/>
+            <SolidColorBrush x:Key="QwdttPrimaryAccentBrush" Color="#914FFF"/>
+            <SolidColorBrush x:Key="QwdttSecondaryAccentBrush" Color="#B18AFF"/>
+            <SolidColorBrush x:Key="QwdttDownloadAccentBrush" Color="#43D6A5"/>
+            <SolidColorBrush x:Key="QwdttUploadAccentBrush" Color="#B18AFF"/>
+            <SolidColorBrush x:Key="QwdttSuccessBrush" Color="#43D6A5"/>
+            <SolidColorBrush x:Key="QwdttWarningBrush" Color="#F5B955"/>
+            <SolidColorBrush x:Key="QwdttErrorBrush" Color="#FF6474"/>
+            <SolidColorBrush x:Key="QwdttTextPrimaryBrush" Color="#F5F2FF"/>
+            <SolidColorBrush x:Key="QwdttTextSecondaryBrush" Color="#9994AA"/>
+            <SolidColorBrush x:Key="QwdttOutlineBrush" Color="#3B3852"/>
+            <SolidColorBrush x:Key="QwdttOutlineVariantBrush" Color="#242438"/>
+            <SolidColorBrush x:Key="QwdttCardBrush" Color="#11111B"/>
+            <SolidColorBrush x:Key="QwdttCardStrokeBrush" Color="#25253A"/>
+            <SolidColorBrush x:Key="QwdttPrimaryBrush" Color="#914FFF"/>
+            <SolidColorBrush x:Key="QwdttOnPrimaryBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="QwdttPrimaryContainerBrush" Color="#1B1630"/>
+            <SolidColorBrush x:Key="QwdttOnPrimaryContainerBrush" Color="#F5F2FF"/>
+            <SolidColorBrush x:Key="QwdttSecondaryContainerBrush" Color="#241C3D"/>
+            <SolidColorBrush x:Key="QwdttOnSecondaryContainerBrush" Color="#F5F2FF"/>
+            <SolidColorBrush x:Key="QwdttSecondaryBrush" Color="#B18AFF"/>
+            <SolidColorBrush x:Key="QwdttSuccessSoftBrush" Color="#14362F"/>
             <SolidColorBrush x:Key="QwdttWarningSoftBrush" Color="#3B2F17"/>
-            <SolidColorBrush x:Key="QwdttErrorSoftBrush" Color="#3D2024"/>
-            <SolidColorBrush x:Key="QwdttAccentSoftBrush" Color="#2A2340"/>
+            <SolidColorBrush x:Key="QwdttErrorSoftBrush" Color="#3D1F2A"/>
+            <SolidColorBrush x:Key="QwdttAccentSoftBrush" Color="#251C42"/>
+
+            <LinearGradientBrush x:Key="QwdttAccentGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#AE83FF" Offset="0"/>
+                <GradientStop Color="#8F5AFF" Offset="0.5"/>
+                <GradientStop Color="#7539EE" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="QwdttNavSelectedGradientBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#4A1FBF" Offset="0"/>
+                <GradientStop Color="#37188F" Offset="0.5"/>
+                <GradientStop Color="#29165E" Offset="0.85"/>
+                <GradientStop Color="#1F144A" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="QwdttButtonGradientBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#9454FB" Offset="0"/>
+                <GradientStop Color="#8949FA" Offset="0.5"/>
+                <GradientStop Color="#7E42FA" Offset="1"/>
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="QwdttChipBrush" Color="#11101F"/>
+            <SolidColorBrush x:Key="QwdttChipStrokeBrush" Color="#1E1C34"/>
+            <SolidColorBrush x:Key="QwdttTopFieldBrush" Color="#0F0E1B"/>
+            <SolidColorBrush x:Key="QwdttTopFieldStrokeBrush" Color="#1E1C33"/>
+            <SolidColorBrush x:Key="QwdttGlassLabelBrush" Color="#C8C3DC"/>
+            <LinearGradientBrush x:Key="QwdttGraphTabPillBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#0D0A22" Offset="0"/>
+                <GradientStop Color="#1A0F4D" Offset="1"/>
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="QwdttVersionCardBrush" Color="#0E0D1C"/>
+            <SolidColorBrush x:Key="QwdttVersionCardStrokeBrush" Color="#141227"/>
+            <SolidColorBrush x:Key="QwdttLegendUploadBrush" Color="#7A3BFF"/>
+            <LinearGradientBrush x:Key="QwdttSidebarCardBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#12111E" Offset="0"/>
+                <GradientStop Color="#0E0E18" Offset="0.55"/>
+                <GradientStop Color="#0B0B13" Offset="1"/>
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="QwdttSidebarCardStrokeBrush" Color="#211F37"/>
+            <SolidColorBrush x:Key="QwdttTopBarBrush" Color="#090910"/>
+            <SolidColorBrush x:Key="QwdttMapLandBrush" Color="#2E2358"/>
+            <SolidColorBrush x:Key="QwdttMapLandEdgeBrush" Color="#4A3A85"/>
+            <LinearGradientBrush x:Key="QwdttMapLandGradientBrush" StartPoint="0,0" EndPoint="0.85,1">
+                <GradientStop Color="#201650" Offset="0"/>
+                <GradientStop Color="#181040" Offset="0.32"/>
+                <GradientStop Color="#150E38" Offset="0.55"/>
+                <GradientStop Color="#0E0A25" Offset="0.8"/>
+                <GradientStop Color="#090714" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="QwdttHeroGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#1A172C" Offset="0"/>
+                <GradientStop Color="#12121F" Offset="0.55"/>
+                <GradientStop Color="#0F0F1A" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="QwdttSidebarGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#12121D" Offset="0"/>
+                <GradientStop Color="#0C0C15" Offset="0.55"/>
+                <GradientStop Color="#090910" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="QwdttWorldGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#1B1236" Offset="0"/>
+                <GradientStop Color="#120E26" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="QwdttGlassGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#F00C0A1E" Offset="0"/>
+                <GradientStop Color="#F30A0818" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="QwdttShieldGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#D7B7FF" Offset="0"/>
+                <GradientStop Color="#914FFF" Offset="0.6"/>
+                <GradientStop Color="#6E35E8" Offset="1"/>
+            </LinearGradientBrush>
+
+            <!-- NavigationView selection uses a complete purple pill like the reference. -->
+            <SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#16B18AFF"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#28914FFF"/>
+            <LinearGradientBrush x:Key="NavigationViewItemBackgroundSelected" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#A678FF" Offset="0"/>
+                <GradientStop Color="#914FFF" Offset="0.55"/>
+                <GradientStop Color="#7A3AF0" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#B58CFF" Offset="0"/>
+                <GradientStop Color="#9A5BFF" Offset="0.55"/>
+                <GradientStop Color="#8445F5" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="NavigationViewItemBackgroundSelectedPressed" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#8D58F0" Offset="0"/>
+                <GradientStop Color="#7D40E8" Offset="1"/>
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#C2BED6"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#F5F2FF"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#F5F2FF"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="NavigationViewItemIconForeground" Color="#A56BFA"/>
+            <SolidColorBrush x:Key="NavigationViewItemIconForegroundPointerOver" Color="#C9A8FF"/>
+            <SolidColorBrush x:Key="NavigationViewItemIconForegroundPressed" Color="#C9A8FF"/>
+            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelected" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelectedPointerOver" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelectedPressed" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#B18AFF"/>
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#090910"/>
+
             <Style TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource QwdttFontFamily}"/>
             </Style>
             <Style TargetType="TextBox">
                 <Setter Property="FontFamily" Value="{StaticResource QwdttFontFamily}"/>
-                <Setter Property="CornerRadius" Value="12"/>
-                <Setter Property="Padding" Value="14,12"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="12,9"/>
+                <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Background" Value="{ThemeResource QwdttSecondarySurfaceBrush}"/>
                 <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
                 <Setter Property="Foreground" Value="{ThemeResource QwdttTextPrimaryBrush}"/>
             </Style>
             <Style TargetType="PasswordBox">
                 <Setter Property="FontFamily" Value="{StaticResource QwdttFontFamily}"/>
-                <Setter Property="CornerRadius" Value="12"/>
-                <Setter Property="Padding" Value="14,12"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="12,9"/>
+                <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Background" Value="{ThemeResource QwdttSecondarySurfaceBrush}"/>
                 <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
                 <Setter Property="Foreground" Value="{ThemeResource QwdttTextPrimaryBrush}"/>
             </Style>
             <Style TargetType="ComboBox">
                 <Setter Property="FontFamily" Value="{StaticResource QwdttFontFamily}"/>
-                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Background" Value="{ThemeResource QwdttSecondarySurfaceBrush}"/>
                 <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
                 <Setter Property="Foreground" Value="{ThemeResource QwdttTextPrimaryBrush}"/>
             </Style>
             <Style TargetType="Button">
                 <Setter Property="FontFamily" Value="{StaticResource QwdttFontFamily}"/>
-                <Setter Property="CornerRadius" Value="12"/>
-                <Setter Property="Padding" Value="18,10"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="14,8"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Background" Value="{ThemeResource QwdttSecondarySurfaceBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
+                <Setter Property="Foreground" Value="{ThemeResource QwdttTextPrimaryBrush}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
+            </Style>
+            <Style x:Key="AccentButtonStyle" TargetType="Button">
+                <Setter Property="FontFamily" Value="{StaticResource QwdttFontFamily}"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+                <Setter Property="Background" Value="{StaticResource QwdttButtonGradientBrush}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="CornerRadius" Value="23"/>
+                <Setter Property="Padding" Value="18,10"/>
+                <Setter Property="MinHeight" Value="46"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid x:Name="RootGrid" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"/>
+                                <Border x:Name="HoverBorder" Background="#26FFFFFF" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0"/>
+                                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}" Padding="{TemplateBinding Padding}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal"/>
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="HoverBorder.Opacity" Value="1"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootGrid.Opacity" Value="0.82"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootGrid.Opacity" Value="0.42"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
             <Style TargetType="ToggleSwitch">
                 <Setter Property="OnContent" Value="Вкл"/>
@@ -80,88 +234,112 @@
             </Style>
             <Style TargetType="NavigationViewItem">
                 <Setter Property="FontFamily" Value="{StaticResource QwdttFontFamily}"/>
+                <Setter Property="FontSize" Value="9.7"/>
+                <Setter Property="FontWeight" Value="Normal"/>
                 <Setter Property="CornerRadius" Value="10"/>
-                <Setter Property="Margin" Value="6,2"/>
+                <Setter Property="MinHeight" Value="33.3"/>
+                <Setter Property="Margin" Value="9,0,12,0"/>
+            </Style>
+            <Thickness x:Key="NavigationViewItemContentPresenterMargin">-3.6,-1,4,-1</Thickness>
+            <Style x:Key="FlatTabButtonStyle" TargetType="Button">
+                <Setter Property="FontFamily" Value="{StaticResource QwdttFontFamily}"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="MinHeight" Value="0"/>
+                <Setter Property="MinWidth" Value="0"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid x:Name="RootGrid" Background="Transparent">
+                                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Padding="{TemplateBinding Padding}"/>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal"/>
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootGrid.Opacity" Value="0.86"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootGrid.Opacity" Value="0.7"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
             <Style TargetType="ProgressBar">
-                <Setter Property="Height" Value="6"/>
-                <Setter Property="CornerRadius" Value="3"/>
+                <Setter Property="Height" Value="4"/>
+                <Setter Property="CornerRadius" Value="2"/>
+                <Setter Property="Foreground" Value="{StaticResource QwdttAccentGradientBrush}"/>
             </Style>
             <Style TargetType="Expander">
-                <Setter Property="CornerRadius" Value="12"/>
-                <Setter Property="Background" Value="{ThemeResource QwdttSecondarySurfaceBrush}"/>
-                <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="16"/>
+                <Setter Property="Background" Value="{ThemeResource QwdttPrimarySurfaceBrush}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Foreground" Value="{ThemeResource QwdttTextPrimaryBrush}"/>
             </Style>
             <Style TargetType="InfoBar">
-                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="CornerRadius" Value="14"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
                 <Setter Property="Background" Value="{ThemeResource QwdttSecondarySurfaceBrush}"/>
-                <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
-            </Style>
-            <Style x:Key="GlassCardStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource QwdttGlassBackgroundBrush}"/>
-                <Setter Property="BorderBrush" Value="{ThemeResource QwdttGlassStrokeBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="16"/>
-            </Style>
-            <Style x:Key="GlassCardLargeStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource QwdttGlassBackgroundBrush}"/>
-                <Setter Property="BorderBrush" Value="{ThemeResource QwdttGlassStrokeBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="24"/>
-            </Style>
-            <Style x:Key="PremiumCardStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource QwdttPrimarySurfaceBrush}"/>
-                <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="16"/>
-            </Style>
-            <Style x:Key="PremiumCardLargeStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource QwdttPrimarySurfaceBrush}"/>
-                <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="24"/>
-            </Style>
-            <Style x:Key="ElevatedCardStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource QwdttElevatedSurfaceBrush}"/>
-                <Setter Property="BorderBrush" Value="{ThemeResource QwdttOutlineVariantBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="16"/>
             </Style>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="QwdttAppBackgroundBrush" Color="#F5F3FA"/>
+                    <SolidColorBrush x:Key="QwdttAppBackgroundBrush" Color="#F4F1FA"/>
                     <SolidColorBrush x:Key="QwdttAppSurfaceBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="QwdttAppSurfaceVariantBrush" Color="#EFEBF8"/>
                     <SolidColorBrush x:Key="QwdttPrimarySurfaceBrush" Color="#FFFFFF"/>
-                    <SolidColorBrush x:Key="QwdttSecondarySurfaceBrush" Color="#EDEBF3"/>
-                    <SolidColorBrush x:Key="QwdttElevatedSurfaceBrush" Color="#E5E2ED"/>
+                    <SolidColorBrush x:Key="QwdttSecondarySurfaceBrush" Color="#F0ECF8"/>
+                    <SolidColorBrush x:Key="QwdttElevatedSurfaceBrush" Color="#E7E0F5"/>
                     <SolidColorBrush x:Key="QwdttPrimaryAccentBrush" Color="#7C3AED"/>
-                    <SolidColorBrush x:Key="QwdttSecondaryAccentBrush" Color="#C026D3"/>
-                    <SolidColorBrush x:Key="QwdttDownloadAccentBrush" Color="#3AB888"/>
-                    <SolidColorBrush x:Key="QwdttUploadAccentBrush" Color="#9B6AE8"/>
-                    <SolidColorBrush x:Key="QwdttSuccessBrush" Color="#3AB888"/>
-                    <SolidColorBrush x:Key="QwdttWarningBrush" Color="#E8A838"/>
-                    <SolidColorBrush x:Key="QwdttErrorBrush" Color="#E05555"/>
-                    <SolidColorBrush x:Key="QwdttTextPrimaryBrush" Color="#1A181F"/>
-                    <SolidColorBrush x:Key="QwdttTextSecondaryBrush" Color="#75707D"/>
-                    <SolidColorBrush x:Key="QwdttOutlineBrush" Color="#C8C3D4"/>
-                    <SolidColorBrush x:Key="QwdttOutlineVariantBrush" Color="#E0DBE8"/>
-                    <SolidColorBrush x:Key="QwdttGlassBackgroundBrush" Color="#FFFFFFFFCC"/>
-                    <SolidColorBrush x:Key="QwdttGlassStrokeBrush" Color="#0000001A"/>
-                    <SolidColorBrush x:Key="QwdttGlassHighlightBrush" Color="#FFFFFF80"/>
+                    <SolidColorBrush x:Key="QwdttSecondaryAccentBrush" Color="#A678FF"/>
+                    <SolidColorBrush x:Key="QwdttDownloadAccentBrush" Color="#1FAE82"/>
+                    <SolidColorBrush x:Key="QwdttUploadAccentBrush" Color="#8B5CF6"/>
+                    <SolidColorBrush x:Key="QwdttSuccessBrush" Color="#1FAE82"/>
+                    <SolidColorBrush x:Key="QwdttWarningBrush" Color="#C98A20"/>
+                    <SolidColorBrush x:Key="QwdttErrorBrush" Color="#DC4759"/>
+                    <SolidColorBrush x:Key="QwdttTextPrimaryBrush" Color="#181326"/>
+                    <SolidColorBrush x:Key="QwdttTextSecondaryBrush" Color="#706B80"/>
+                    <SolidColorBrush x:Key="QwdttOutlineBrush" Color="#C9C2DB"/>
+                    <SolidColorBrush x:Key="QwdttOutlineVariantBrush" Color="#E3DDF0"/>
                     <SolidColorBrush x:Key="QwdttCardBrush" Color="#FFFFFF"/>
-                    <SolidColorBrush x:Key="QwdttCardStrokeBrush" Color="#E0DBE8"/>
+                    <SolidColorBrush x:Key="QwdttCardStrokeBrush" Color="#E3DDF0"/>
                     <SolidColorBrush x:Key="QwdttPrimaryBrush" Color="#7C3AED"/>
                     <SolidColorBrush x:Key="QwdttOnPrimaryBrush" Color="#FFFFFF"/>
-                    <SolidColorBrush x:Key="QwdttPrimaryContainerBrush" Color="#EDE5FF"/>
+                    <SolidColorBrush x:Key="QwdttPrimaryContainerBrush" Color="#F0E7FF"/>
                     <SolidColorBrush x:Key="QwdttOnPrimaryContainerBrush" Color="#24134A"/>
                     <SolidColorBrush x:Key="QwdttSecondaryContainerBrush" Color="#EDE5FF"/>
                     <SolidColorBrush x:Key="QwdttOnSecondaryContainerBrush" Color="#24134A"/>
-                    <SolidColorBrush x:Key="QwdttSecondaryBrush" Color="#C026D3"/>
-                    <SolidColorBrush x:Key="QwdttSuccessSoftBrush" Color="#E0F7EC"/>
+                    <SolidColorBrush x:Key="QwdttSecondaryBrush" Color="#8B5CF6"/>
+                    <SolidColorBrush x:Key="QwdttSuccessSoftBrush" Color="#DDF7EC"/>
                     <SolidColorBrush x:Key="QwdttWarningSoftBrush" Color="#FDF2DA"/>
                     <SolidColorBrush x:Key="QwdttErrorSoftBrush" Color="#FBE3E5"/>
                     <SolidColorBrush x:Key="QwdttAccentSoftBrush" Color="#EDE5FF"/>
+                    <SolidColorBrush x:Key="QwdttAccentGradientBrush" Color="#7C3AED"/>
+                    <SolidColorBrush x:Key="QwdttButtonGradientBrush" Color="#7C3AED"/>
+                    <SolidColorBrush x:Key="QwdttSidebarCardBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="QwdttSidebarCardStrokeBrush" Color="#E3DDF0"/>
+                    <SolidColorBrush x:Key="QwdttTopBarBrush" Color="#F4F1FA"/>
+                    <SolidColorBrush x:Key="QwdttMapLandBrush" Color="#D9CCF7"/>
+                    <SolidColorBrush x:Key="QwdttMapLandEdgeBrush" Color="#B8A4E8"/>
+                    <SolidColorBrush x:Key="QwdttMapLandGradientBrush" Color="#C9B8F2"/>
+                    <SolidColorBrush x:Key="QwdttChipBrush" Color="#F0ECF8"/>
+                    <SolidColorBrush x:Key="QwdttChipStrokeBrush" Color="#DDD5EE"/>
+                    <SolidColorBrush x:Key="QwdttHeroGradientBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="QwdttSidebarGradientBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="QwdttShieldGradientBrush" Color="#7C3AED"/>
                     <Color x:Key="OptionalActionCardBackgroundColor">#EDE5FF</Color>
                     <Color x:Key="OptionalActionCardBorderColor">#D8C9F5</Color>
                     <Color x:Key="OptionalActionNavigationHoverColor">#F0EAFB</Color>
@@ -171,10 +349,10 @@
                     <SolidColorBrush x:Key="OptionalActionAttentionBackgroundBrush" Color="#229565F5" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
-                    <Color x:Key="OptionalActionCardBackgroundColor">#2A2340</Color>
-                    <Color x:Key="OptionalActionCardBorderColor">#3D3357</Color>
-                    <Color x:Key="OptionalActionNavigationHoverColor">#26212F</Color>
-                    <Color x:Key="OptionalActionNavigationPressedColor">#2E2838</Color>
+                    <Color x:Key="OptionalActionCardBackgroundColor">#1B1630</Color>
+                    <Color x:Key="OptionalActionCardBorderColor">#342B55</Color>
+                    <Color x:Key="OptionalActionNavigationHoverColor">#1B1830</Color>
+                    <Color x:Key="OptionalActionNavigationPressedColor">#241E3D</Color>
                     <SolidColorBrush x:Key="OptionalActionCardBackgroundBrush" Color="{ThemeResource OptionalActionCardBackgroundColor}" />
                     <SolidColorBrush x:Key="OptionalActionCardBorderBrush" Color="{ThemeResource OptionalActionCardBorderColor}" />
                     <SolidColorBrush x:Key="OptionalActionAttentionBackgroundBrush" Color="#339565F5" />

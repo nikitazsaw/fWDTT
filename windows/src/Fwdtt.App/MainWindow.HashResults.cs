@@ -32,7 +32,7 @@ internal sealed partial class MainWindow
         foreach (var check in checks)
         {
             var row = (Grid)XamlReader.Load("""
-                <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Padding="10,8" ColumnSpacing="12" Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="6">
+                <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Padding="10,8" ColumnSpacing="12" Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="2">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 </Grid>
                 """);

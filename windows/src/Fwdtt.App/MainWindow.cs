@@ -32,7 +32,7 @@ internal sealed partial class MainWindow : Window
     private readonly CheckBox stream = new() { Content = "Только TURN TCP/TLS" };
     private readonly TextBox sni = new() { Header = "TLS SNI (необязательно)" };
     private readonly TextBox import = new() { Header = "Ссылка FWDTT или выданная HTTPS-ссылка", PlaceholderText = "wdtt://connect?... или HTTPS-ссылка", AcceptsReturn = true, MaxLength = ConnectionLink.MaxInputChars };
-    private readonly StackPanel body = new() { Spacing = 12, Padding = new Thickness(20, 18, 20, 20), HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly StackPanel body = new() { Spacing = 12, Padding = new Thickness(20, 20, 16, 0), HorizontalAlignment = HorizontalAlignment.Left };
     private readonly ScrollViewer contentScroll = new();
     private readonly List<Button> actionButtons = [];
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(2) };

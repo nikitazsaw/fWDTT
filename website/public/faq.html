@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ — частые вопросы о FWDTT</title>
+  <meta name="description" content="Ответы на частые вопросы о FWDTT: установка для Windows, профили и подключение, реальные измерения, подписка FWDTT Premium, оплата и конфигурации.">
+  <meta name="theme-color" content="#090910">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/faq.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="FWDTT — на главную">
+        <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+        <span>FWDTT</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+        <a class="nav-link" href="/">Главная</a>
+        <a class="nav-link" href="/download">Скачать</a>
+        <a class="nav-link" href="/subscription">Подписка</a>
+        <a class="nav-link" href="/configs">Конфигурации</a>
+        <a class="nav-link" href="/faq" aria-current="page">FAQ</a>
+        <a class="nav-link" href="/support">Поддержка</a>
+      </nav>
+      <div class="header-auth" data-auth-slot>
+        <a class="btn btn-ghost btn-sm" href="/login">Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">База знаний</span>
+        <h1>Частые вопросы</h1>
+        <p>Коротко о приложении, подключении, подписке FWDTT Premium и оплате. Если ответа нет — напишите в поддержку.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="faq-filters">
+          <div class="field">
+            <label for="faq-search">Поиск по вопросам</label>
+            <input class="input" id="faq-search" type="search" placeholder="Например: оплата, служба, профиль" autocomplete="off" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="faq-category">Раздел</label>
+            <select class="select" id="faq-category">
+              <option value="all">Все разделы</option>
+              <option value="app">Приложение</option>
+              <option value="connect">Подключение</option>
+              <option value="premium">Подписка и оплата</option>
+            </select>
+          </div>
+        </div>
+        <p class="faq-status text-muted text-small" id="faq-count" aria-live="polite"></p>
+
+        <div class="faq-list" id="faq-list">
+          <details class="faq-item" data-category="app">
+            <summary>Что такое FWDTT?</summary>
+            <div class="faq-body">
+              <p>FWDTT — Windows-клиент для защищённого подключения на базе WireGuard поверх VK TURN/DTLS. Приложение работает с локальной службой Fwdtt.Service, поддерживает профили подключений, системный VPN и прокси, реальные измерения Ping, Download и Upload, историю соединений, статистику трафика, диагностику и встроенный Update Center.</p>
+              <p>Исходный код открыт в репозитории <a href="https://github.com/nikitazsaw/fWDTT" target="_blank" rel="noopener noreferrer">nikitazsaw/fWDTT</a> и распространяется под лицензией GPLv3.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="app">
+            <summary>Какие требования к компьютеру?</summary>
+            <div class="faq-body">
+              <p>Windows 10 или Windows 11, 64-битная архитектура (x64). Для установки в Program Files и регистрации локальной службы Fwdtt.Service нужны права администратора. Для работы VPN также понадобится заполненный профиль подключения или параметры вашего сервера.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="app">
+            <summary>Как установить FWDTT?</summary>
+            <div class="faq-body">
+              <p>Откройте страницу <a href="/download">«Скачать»</a>, выберите файл последнего релиза и запустите установку. Подтвердите запрос прав администратора. Установщик разместит приложение и локальную службу Fwdtt.Service; после установки запустите FWDTT.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="app">
+            <summary>Почему Ping, Download и Upload показывают «—»?</summary>
+            <div class="faq-body">
+              <p>Приложение не подставляет демонстрационные значения. Прочерк означает, что реального замера ещё не было: например, подключение не установлено или данные скорости ещё не получены. Значения появляются только после фактического измерения.</p>
+              <p>То же относится к графику и легенде: кривые строятся по реальным замерам за выбранный интервал — 1, 2 или 5 секунд.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="connect">
+            <summary>Где взять профиль подключения?</summary>
+            <div class="faq-body">
+              <p>Обычный профиль содержит адрес, порты, пароль и другие параметры подключения. Его можно добавить по ссылке, из файла или QR-кода, если у вас есть данные вашего сервера или ссылка от администратора.</p>
+              <p>Готовые профили и конфигурации FWDTT Premium появляются в разделе <a href="/configs">«Конфигурации»</a> после входа в аккаунт и активации подписки. Без профиля или параметров подключения установить соединение невозможно.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="connect">
+            <summary>Что проверить, если подключение не устанавливается?</summary>
+            <div class="faq-body">
+              <p>Убедитесь, что локальная служба Fwdtt.Service установлена и запущена, профиль заполнен, а компьютер подключён к интернету. Проверьте состояние службы и раздел диагностики в приложении, а также журнал событий.</p>
+              <p>Если приложение сообщает об ошибке, запишите её текст и версию (сейчас актуальна 22.0.0) — это поможет быстрее разобраться в обращении в поддержку.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="connect">
+            <summary>Что делает Update Center?</summary>
+            <div class="faq-body">
+              <p>Update Center проверяет наличие новой версии приложения и помогает её установить. Текущая версия FWDTT — 22.0.0. Автоматическая проверка обновлений включена по умолчанию, но установка выполняется только после вашего подтверждения.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="premium" id="payment">
+            <summary>Что входит в FWDTT Premium и сколько это стоит?</summary>
+            <div class="faq-body">
+              <p>FWDTT Premium — один тариф: <strong>250 ₽ за 30 дней</strong>. Подписка даёт персональную ссылку подписки с секретным токеном и доступ к конфигурациям, которые подготовил администратор сервиса. История платежей и статус подписки отображаются в личном кабинете.</p>
+              <p>Автосписаний нет: каждый подтверждённый платёж продлевает подписку на 30 дней. Если подписка уже активна, новые 30 дней добавляются к текущему сроку.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="premium">
+            <summary>Как проходит оплата и безопасно ли она?</summary>
+            <div class="faq-body">
+              <p>Оплата проводится через ЮKassa: после нажатия кнопки на странице <a href="/subscription">«Подписка»</a> вы переходите на защищённую страницу платёжного провайдера. Сайт FWDTT не получает и не хранит данные вашей банковской карты.</p>
+              <p>Подписка активируется только после подтверждения оплаты платёжным провайдером. Если платёж отменён или не прошёл, срок подписки не меняется, а деньги не списываются.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="premium">
+            <summary>Оплата прошла, но подписка ещё не активна — что делать?</summary>
+            <div class="faq-body">
+              <p>После возврата со страницы оплаты личный кабинет сам запрашивает статус платежа. Если подтверждение ещё не пришло, откройте <a href="/account">«Личный кабинет»</a>, найдите платёж в статусе «Ожидает оплаты» и нажмите «Проверить». Обычно подтверждение занимает несколько минут.</p>
+              <p>Если платёж так и остался в ожидании, напишите в <a href="/support">поддержку</a> и укажите дату и сумму оплаты.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="premium">
+            <summary>Почему кнопка оплаты неактивна?</summary>
+            <div class="faq-body">
+              <p>На странице подписки отображается честное предупреждение, если администратор сайта ещё не подключил приём платежей (ключи ЮKassa). В этом случае кнопка оплаты неактивна, деньги не списываются, а действующая подписка, если она у вас есть, продолжает работать до указанной даты.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="premium">
+            <summary>Где найти конфигурации после оплаты?</summary>
+            <div class="faq-body">
+              <p>Войдите в аккаунт и откройте раздел <a href="/configs">«Конфигурации»</a>. При активной подписке там показываются персональная ссылка подписки и список готовых конфигураций. Если список конфигураций пуст, значит администратор ещё не добавил ссылки — персональная ссылка подписки при этом уже работает.</p>
+              <p>Ссылка подписки содержит секретный токен: не публикуйте её и передавайте только доверенным приложениям.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="premium">
+            <summary>Как перевыпустить ссылку подписки?</summary>
+            <div class="faq-body">
+              <p>В разделе <a href="/configs">«Конфигурации»</a> нажмите «Перевыпустить ссылку» и подтвердите действие. Сразу создаётся новый токен, а старая ссылка перестаёт работать. Используйте эту возможность, если ссылка могла попасть к посторонним.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" data-category="app">
+            <summary>Как защищены данные аккаунта?</summary>
+            <div class="faq-body">
+              <p>Пароль хранится только в виде криптографического хэша (scrypt) и не записывается в открытом виде. Сессия передаётся в HttpOnly-cookie, а изменения профиля, перевыпуск ссылки и платежи защищены CSRF-токеном. Все страницы сайта отдают строгий Content-Security-Policy.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-empty" id="faq-empty" hidden>
+          <p>По вашему запросу ничего не найдено.</p>
+          <div class="form-actions faq-empty-actions">
+            <button class="btn btn-secondary btn-sm" id="faq-reset" type="button">Сбросить фильтр</button>
+            <a class="btn btn-ghost btn-sm" href="/support">Задать вопрос в поддержку</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="FWDTT — на главную">
+            <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+            <span>FWDTT</span>
+          </a>
+          <p>Windows-клиент для защищённого подключения. Реальные измерения, история соединений и диагностика — без демонстрационных данных.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Продукт</h4>
+          <ul>
+            <li><a href="/download">Скачать</a></li>
+            <li><a href="/subscription">Подписка Premium</a></li>
+            <li><a href="/configs">Конфигурации</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Поддержка</h4>
+          <ul>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/support">Поддержка</a></li>
+            <li><a href="https://github.com/nikitazsaw/fWDTT" target="_blank" rel="noopener noreferrer">GitHub-репозиторий</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Аккаунт</h4>
+          <ul>
+            <li><a href="/login">Войти</a></li>
+            <li><a href="/login#register">Регистрация</a></li>
+            <li><a href="/account">Личный кабинет</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> FWDTT. Проект основан на открытых исходниках WDTT Plus и qWDTT (GPLv3).</span>
+        <span>Сделано для Windows 10/11 x64</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

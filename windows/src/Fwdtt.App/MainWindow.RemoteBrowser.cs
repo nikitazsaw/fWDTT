@@ -51,7 +51,7 @@ internal sealed partial class MainWindow
         var accept = new Button { Content = "Продолжить с этим аккаунтом" };
         accountPanel.Children.Add(Paragraph("Аккаунт ВК этого VPN-профиля")); accountPanel.Children.Add(accountName); accountPanel.Children.Add(accept);
         var overlayContent = new Grid(); overlayContent.Children.Add(working); overlayContent.Children.Add(accountPanel);
-        var overlay = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource ApplicationPageBackgroundThemeBrush}' CornerRadius='8' Padding='16'/>");
+        var overlay = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource ApplicationPageBackgroundThemeBrush}' CornerRadius='0' Padding='16'/>");
         overlay.Name = "HashProgressSurface";
         overlay.SizeChanged += (_, _) => hashProgress.Fit(overlay.ActualHeight - 32);
         overlay.Child = new ScrollViewer { Content = overlayContent, Padding = new Thickness(0, 0, 20, 4), HorizontalContentAlignment = HorizontalAlignment.Stretch, HorizontalScrollMode = ScrollMode.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };

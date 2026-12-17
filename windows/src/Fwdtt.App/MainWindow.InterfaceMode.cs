@@ -7,5 +7,7 @@ namespace Fwdtt.App;
 
 internal sealed partial class MainWindow
 {
-    private bool OwnerInterface => false;
+    // Owner tools are available on every local (non-managed) profile. Managed
+    // profiles keep the compact user navigation and never expose server tools.
+    private bool OwnerInterface => !profiles.Profiles[profiles.SelectedSlot].Managed;
 }

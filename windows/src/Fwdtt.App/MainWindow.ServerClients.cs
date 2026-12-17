@@ -36,7 +36,7 @@ internal sealed partial class MainWindow
                   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                   <StackPanel Spacing="6">
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Title}"/>
-                    <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left"><TextBlock Text="{Binding Status}" FontSize="12"/></Border>
+                    <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="2" Padding="8,3" HorizontalAlignment="Left"><TextBlock Text="{Binding Status}" FontSize="12"/></Border>
                   </StackPanel>
                   <StackPanel Grid.Column="1" Spacing="5">
                     <TextBlock Text="{Binding Access}" TextWrapping="Wrap"/>

@@ -60,7 +60,7 @@ internal sealed partial class MainWindow
         var area = new Grid(); Grid.SetRow(area, 1); panel.Children.Add(area);
         var progress = new ProgressRing { Width = 32, Height = 32, IsActive = true, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         Canvas.SetZIndex(progress, 10); area.Children.Add(progress);
-        var finishing = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource ApplicationPageBackgroundThemeBrush}' CornerRadius='8' Padding='24'/>");
+        var finishing = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource ApplicationPageBackgroundThemeBrush}' CornerRadius='0' Padding='24'/>");
         var finishingContent = new StackPanel { Spacing = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         finishingContent.Children.Add(new ProgressRing { Width = 36, Height = 36, IsActive = true });
         finishingContent.Children.Add(InformationHeading("Завершаем вход…"));

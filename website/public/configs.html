@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Конфигурации — FWDTT</title>
+  <meta name="description" content="Персональная ссылка подписки и конфигурации FWDTT Premium в личном кабинете.">
+  <meta name="theme-color" content="#090910">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/configs.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="FWDTT — на главную">
+        <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+        <span>FWDTT</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+        <a class="nav-link" href="/">Главная</a>
+        <a class="nav-link" href="/download">Скачать</a>
+        <a class="nav-link" href="/subscription">Подписка</a>
+        <a class="nav-link" href="/configs" aria-current="page">Конфигурации</a>
+        <a class="nav-link" href="/faq">FAQ</a>
+        <a class="nav-link" href="/support">Поддержка</a>
+      </nav>
+      <div class="header-auth" data-auth-slot>
+        <a class="btn btn-ghost btn-sm" href="/login">Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">Личный кабинет</span>
+        <h1>Конфигурации</h1>
+        <p>Персональная ссылка подписки и готовые конфигурации FWDTT Premium. Ссылка содержит секретный токен — передавайте её только доверенным приложениям и не публикуйте.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div id="configs-loading" class="card card-elevated" aria-live="polite">
+          <div class="skeleton skeleton-line w-40"></div>
+          <div class="skeleton skeleton-line w-75"></div>
+          <div class="skeleton skeleton-block"></div>
+        </div>
+
+        <div id="configs-gate" hidden>
+          <div class="card card-elevated gate">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
+            <h2>Нужен вход в аккаунт</h2>
+            <p>Конфигурации привязаны к вашей подписке FWDTT Premium. Войдите или создайте аккаунт, чтобы увидеть персональную ссылку.</p>
+            <div class="gate-actions">
+              <a class="btn btn-primary" id="gate-login" href="/login?next=%2Fconfigs">Войти</a>
+              <a class="btn btn-outline" id="gate-register" href="/login?next=%2Fconfigs#register">Создать аккаунт</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="configs-app" class="stack" hidden>
+          <div class="alert" id="configs-alert" role="alert" hidden></div>
+          <div id="subscription-panel"></div>
+          <div id="links-panel"></div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-icon">
+                <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.8h.01"/></svg></div>
+                <div>
+                  <h2>Как использовать</h2>
+                  <p>Коротко о ссылке подписки</p>
+                </div>
+              </div>
+            </div>
+            <ul class="check-list">
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Ссылка подписки возвращает JSON с вашими конфигурациями и сроком действия подписки.</li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Добавляйте её только в приложения, которым доверяете: она действует, пока подписка активна.</li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Если ссылка попала к посторонним, перевыпустите её — старая ссылка сразу перестанет работать.</li>
+              <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Ссылки конфигураций копируйте по одной кнопкой «Копировать» и вставляйте в клиент.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="FWDTT — на главную">
+            <img src="/assets/img/logo.svg" alt="" width="34" height="34">
+            <span>FWDTT</span>
+          </a>
+          <p>Windows-клиент для защищённого подключения. Реальные измерения, история соединений и диагностика — без демонстрационных данных.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Продукт</h4>
+          <ul>
+            <li><a href="/download">Скачать</a></li>
+            <li><a href="/subscription">Подписка Premium</a></li>
+            <li><a href="/configs">Конфигурации</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Поддержка</h4>
+          <ul>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/support">Поддержка</a></li>
+            <li><a href="https://github.com/nikitazsaw/fWDTT" target="_blank" rel="noopener noreferrer">GitHub-репозиторий</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Аккаунт</h4>
+          <ul>
+            <li><a href="/login">Войти</a></li>
+            <li><a href="/login#register">Регистрация</a></li>
+            <li><a href="/account">Личный кабинет</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> FWDTT. Проект основан на открытых исходниках WDTT Plus и qWDTT (GPLv3).</span>
+        <span>Сделано для Windows 10/11 x64</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

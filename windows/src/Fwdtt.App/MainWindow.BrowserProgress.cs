@@ -27,7 +27,7 @@ internal sealed partial class MainWindow
 
         public BrowserProgressView()
         {
-            Card = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource CardBackgroundFillColorDefaultBrush}' BorderBrush='{ThemeResource CardStrokeColorDefaultBrush}' BorderThickness='1' CornerRadius='12' Padding='20' MaxWidth='560' HorizontalAlignment='Stretch'/>");
+            Card = (Border)XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource QwdttCardBrush}' BorderBrush='{ThemeResource QwdttOutlineVariantBrush}' BorderThickness='0,0,0,1' CornerRadius='0' Padding='20' MaxWidth='560' HorizontalAlignment='Stretch'/>");
             Card.Name = "HashProgressCard"; Card.VerticalAlignment = VerticalAlignment.Center;
             var heading = new Grid { ColumnSpacing = 12 };
             heading.ColumnDefinitions.Add(new() { Width = GridLength.Auto });

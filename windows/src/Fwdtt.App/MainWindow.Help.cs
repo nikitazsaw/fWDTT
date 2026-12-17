@@ -273,7 +273,7 @@ internal sealed partial class MainWindow
         panel.Children.Add(new TextBlock { Text = title, FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         if (description.Length > 0) { var text = Paragraph(description); text.Opacity = .75; panel.Children.Add(text); }
         foreach (var field in fields) panel.Children.Add(field);
-        var border = (Border)Microsoft.UI.Xaml.Markup.XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' BorderBrush='{ThemeResource CardStrokeColorDefaultBrush}' BorderThickness='1' CornerRadius='8' Padding='12'/>");
+        var border = (Border)Microsoft.UI.Xaml.Markup.XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' BorderBrush='{ThemeResource CardStrokeColorDefaultBrush}' BorderThickness='0,0,0,1' CornerRadius='0' Padding='12'/>");
         border.Child = panel; return border;
     }
 

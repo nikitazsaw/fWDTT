@@ -49,7 +49,7 @@ internal sealed partial class MainWindow
             presenter.PreferredMinimumHeight = (int)Math.Min(work.Height, Math.Ceiling(WindowLayout.MinimumHeight * scale));
         }
         double frame = (AppWindow.Size.Width - AppWindow.ClientSize.Width) / scale;
-        double preferredWidth = navigation.ExpandedModeThresholdWidth + body.Padding.Left + body.Padding.Right + frame;
+        double preferredWidth = 750;
         var bounds = WindowLayout.Restore(saved, work, scale, preferredWidth);
         AppWindow.MoveAndResize(new(bounds.X, bounds.Y, bounds.Width, bounds.Height));
         normalWindowLayout = WindowLayout.Capture(bounds, work, scale, display.Device);
@@ -64,6 +64,7 @@ internal sealed partial class MainWindow
         AppWindow.Changed += (_, e) =>
         {
             if (e.DidPositionChange || e.DidSizeChange || e.DidPresenterChange) SaveWindowPlacement();
+            SyncCaptionMaximizeGlyph();
         };
         AppWindow.Closing += (_, _) => SaveWindowPlacement();
     }
