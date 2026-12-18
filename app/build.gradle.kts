@@ -251,6 +251,68 @@ abstract class BuildAndroidNativeClient : DefaultTask() {
         Regex("[0-9]+").findAll(value).joinToString("") { it.value.padStart(10, '0') }
 }
 
+abstract class VerifyAndroidNativeAlignment : DefaultTask() {
+    @get:Input
+    abstract val androidSdkPath: Property<String>
+
+    @get:Input
+    abstract val nativeLibraryRoot: Property<String>
+
+    @get:Input
+    abstract val ndkHostTags: ListProperty<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val nativeLibraries: ConfigurableFileCollection
+
+    @TaskAction
+    fun verify() {
+        val sdk = androidSdkPath.get().takeIf(String::isNotBlank)?.let(::File)
+            ?: throw GradleException("Android SDK not found; cannot verify native library alignment.")
+        val ndkRoot = sdk.resolve("ndk")
+        val ndk = ndkRoot.listFiles()?.filter(File::isDirectory)?.maxByOrNull {
+            Regex("[0-9]+").findAll(it.name).joinToString("") { match -> match.value.padStart(10, '0') }
+        } ?: throw GradleException("Android NDK not found under ${ndkRoot.absolutePath}.")
+        val host = ndkHostTags.get().firstOrNull { tag ->
+            val bin = ndk.resolve("toolchains/llvm/prebuilt/$tag/bin")
+            bin.resolve("llvm-readelf.exe").isFile || bin.resolve("llvm-readelf").isFile
+        } ?: throw GradleException("NDK llvm-readelf not found under ${ndk.absolutePath}.")
+        val bin = ndk.resolve("toolchains/llvm/prebuilt/$host/bin")
+        val readelf = listOf("llvm-readelf.exe", "llvm-readelf")
+            .map(bin::resolve).firstOrNull(File::isFile)
+            ?: throw GradleException("NDK llvm-readelf is missing for host $host.")
+        val root = File(nativeLibraryRoot.get())
+        var verified = 0
+
+        for (abi in listOf("arm64-v8a", "x86_64")) {
+            val abiRoot = root.resolve(abi)
+            if (!abiRoot.isDirectory) continue
+            for (library in abiRoot.walkTopDown().filter { it.isFile && it.extension == "so" }) {
+                val process = ProcessBuilder(readelf.absolutePath, "-lW", library.absolutePath)
+                    .redirectErrorStream(true)
+                    .start()
+                val output = process.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val exitCode = process.waitFor()
+                if (exitCode != 0) throw GradleException("Could not inspect ${library.name} with llvm-readelf: $output")
+
+                val loadAlignments = output.lineSequence().mapNotNull { line ->
+                    val columns = line.trim().split(Regex("\\s+"))
+                    if (columns.firstOrNull() == "LOAD") columns.lastOrNull()?.removePrefix("0x")?.toLongOrNull(16) else null
+                }.toList()
+                if (loadAlignments.isEmpty()) throw GradleException("No ELF LOAD segments found in ${library.name}.")
+                val invalid = loadAlignments.firstOrNull { it < 16384L }
+                if (invalid != null) {
+                    throw GradleException("${library.name} is not compatible with 16 KiB pages (LOAD alignment: $invalid bytes).")
+                }
+                verified++
+            }
+        }
+
+        if (verified == 0) throw GradleException("No 64-bit Android native libraries found under ${root.absolutePath}.")
+        logger.lifecycle("Verified 16 KiB LOAD alignment for $verified Android native libraries.")
+    }
+}
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -498,6 +560,7 @@ tasks.register<BuildAndroidNativeClient>("buildNativeClient") {
 }
 
 val verify16KbNativeLibraries = tasks.register<Exec>("verify16KbNativeLibraries") {
+    enabled = !operatingSystem.contains("win")
     group = "verification"
     description = "Verifies 16 KiB LOAD alignment for every 64-bit Android native library."
     dependsOn("mergeReleaseNativeLibs")
@@ -549,8 +612,21 @@ val verify16KbNativeLibraries = tasks.register<Exec>("verify16KbNativeLibraries"
     )
 }
 
+val verify16KbNativeLibrariesOnWindows = tasks.register<VerifyAndroidNativeAlignment>("verify16KbNativeLibrariesOnWindows") {
+    group = "verification"
+    description = "Verifies 16 KiB LOAD alignment using the installed Windows NDK."
+    dependsOn("mergeReleaseNativeLibs")
+    val mergedNativeLibs = layout.buildDirectory.dir(
+        "intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib"
+    )
+    androidSdkPath.set(androidSdkDir.orEmpty())
+    nativeLibraryRoot.set(mergedNativeLibs.get().asFile.absolutePath)
+    ndkHostTags.set(selectedNdkHostTags)
+    nativeLibraries.from(fileTree(mergedNativeLibs) { include("**/*.so") })
+}
+
 tasks.matching { it.name == "packageRelease" }.configureEach {
-    dependsOn(verify16KbNativeLibraries)
+    dependsOn(if (operatingSystem.contains("win")) verify16KbNativeLibrariesOnWindows else verify16KbNativeLibraries)
 }
 
 tasks.matching {
@@ -664,6 +740,25 @@ val nameReleaseApks = tasks.register<Exec>("nameReleaseApks") {
         releaseApkBaseName,
         appVersionName
     )
+}
+
+if (operatingSystem.contains("win")) {
+    nameReleaseApks.configure {
+        commandLine("cmd", "/c", "exit", "0")
+        doFirst {
+            val releaseDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
+            val namedDir = layout.buildDirectory.dir("outputs/apk/release/named").get().asFile
+            if (!namedDir.isDirectory && !namedDir.mkdirs()) {
+                throw GradleException("Could not create release APK output directory: $namedDir")
+            }
+            for (abi in listOf("universal", "arm64-v8a", "armeabi-v7a", "x86_64")) {
+                val source = releaseDir.resolve("app-$abi-release.apk")
+                val target = namedDir.resolve("$releaseApkBaseName-v$appVersionName-$abi-release.apk")
+                if (!source.isFile) throw GradleException("Release APK missing: $source")
+                source.copyTo(target, overwrite = true)
+            }
+        }
+    }
 }
 
 val serverInstallerReleaseScript = rootProject.file("server-installer/release_bundle.sh")

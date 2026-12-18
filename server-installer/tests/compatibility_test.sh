@@ -61,14 +61,14 @@ for key in \
 done
 for consumer in \
     "$REPOSITORY_ROOT/app/src/main/java/com/wdtt/plus/ui/ServerUpdateSafety.kt" \
-    "$REPOSITORY_ROOT/windows/src/Tarvis.Admin/DeployScripts.cs" \
+    "$REPOSITORY_ROOT/windows/src/Fwdtt.Admin/DeployScripts.cs" \
     "$INSTALLER"; do
     require_text "$consumer" "$WDTT_DEPLOY_LOCK_PATH"
     require_text "$consumer" "$WDTT_DEPLOY_BACKUP_PATH"
 done
 require_text "$INSTALLER" 'acquire_shared_update_lock'
 require_text "$INSTALLER" 'validate_app_update_idle'
-require_text "$REPOSITORY_ROOT/windows/src/Tarvis.Admin/Tarvis.Admin.csproj" 'app/src/main/assets/deploy.sh'
+require_text "$REPOSITORY_ROOT/windows/src/Fwdtt.Admin/Fwdtt.Admin.csproj" 'app/src/main/assets/deploy.sh'
 
 require_exact_line "$INSTALLER" "readonly SUPPORTED_SERVER_VERSION=\"$WDTT_SERVER_VERSION\""
 require_exact_line "$INSTALLER" "readonly DEPLOY_COMPATIBILITY_VERSION=\"$WDTT_DEPLOY_CONTRACT_VERSION\""
