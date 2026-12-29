@@ -157,7 +157,7 @@ internal object ProtocolLinks {
         if (password.any { it.isWhitespace() }) throw ProtocolLinkException("Пароль в ссылке содержит пробелы.")
         val hashes = fields["hashes"]
             ?.split('+')
-            ?.map { decodeQueryPart(it).trim() }
+            ?.map { it.trim() }
             ?.filter { it.isNotEmpty() }
             ?: emptyList()
         if (
@@ -165,10 +165,10 @@ internal object ProtocolLinks {
             hashes.any { it.length < 16 || it.any { c -> c.isWhitespace() } } ||
             hashes.distinct().size != hashes.size
         ) throw ProtocolLinkException("Некорректные ВК-хеши в ссылке (нужно до 6 различных хешей длиной от 16 символов).")
-        val token = decodeQueryPart(fields["token"] ?: "").trim()
+        val token = (fields["token"] ?: "").trim()
         if (token.length > 4096 || token.any { it.isWhitespace() }) throw ProtocolLinkException("Некорректный токен ВК в ссылке.")
         if (hashes.isNotEmpty() && token.isNotEmpty()) throw ProtocolLinkException("В ссылке указаны и ВК-хеши, и токен; выберите одно.")
-        val name = decodeQueryPart(fields["name"] ?: "").trim()
+        val name = (fields["name"] ?: "").trim()
             .ifEmpty { "${if (protocol == ROVS) "RoVS" else "CSQTT"} $host" }
         return ParsedProtocolLink(
             protocol = protocol,
@@ -222,7 +222,7 @@ internal object ProtocolLinks {
             binding = fields["binding"]?.trim().orEmpty()
             if (binding.length > 8192) throw ProtocolLinkException("Привязка TURN в ссылке MRTT слишком длинная.")
         }
-        val name = decodeQueryPart(fields["name"] ?: "").trim().ifEmpty { "MRTT $host" }
+        val name = (fields["name"] ?: "").trim().ifEmpty { "MRTT $host" }
         val workers = fields["workers"]?.trim()?.toIntOrNull()?.coerceIn(1, 162) ?: 9
         val clientPort = fields["client"]?.trim()?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 9000
         val displayHost = if (host.contains(':')) "[$host]" else host
@@ -309,7 +309,7 @@ internal object ProtocolLinks {
             }
             val key = decodeQueryPart(field.substring(0, separator))
             if (key.isEmpty()) continue
-            val value = field.substring(separator + 1)
+            val value = decodeQueryPart(field.substring(separator + 1))
             if (fields.containsKey(key)) {
                 if (requireAllFields) throw ProtocolLinkException("Поле $key повторяется в ссылке.")
                 continue
